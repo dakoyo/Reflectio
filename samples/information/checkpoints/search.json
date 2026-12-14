@@ -1,0 +1,13 @@
+{
+  "passingScorePercent": 80,
+  "questions": [
+    {
+      "id": "c-search-one",
+      "stageId": "search",
+      "type": "true-false",
+      "prompt": "二分探索では整列済みのデータを使う。",
+      "answer": true,
+      "explanation": "中央の値と比較して片側を除くためです。"
+    }
+  ]
+}

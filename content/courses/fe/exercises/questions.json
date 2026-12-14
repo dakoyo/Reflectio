@@ -1,0 +1,13 @@
+{
+  "questions": [
+    {
+      "id": "read-twelve",
+      "type": "numeric",
+      "stageId": "radix",
+      "prompt": "2進数の **1100** を10進数で表してください。",
+      "answer": 12,
+      "tolerance": 0,
+      "explanation": "8の位と4の位が1なので、8 + 4 = 12 です。"
+    }
+  ]
+}

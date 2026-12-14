@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'nonce-__TOKEN__'; style-src 'nonce-__TOKEN__'; connect-src 'none'; form-action 'none'; base-uri 'none'"
+    />
+    <style nonce="__TOKEN__">
+      :root {
+        color-scheme: light dark;
+      }
+      body {
+        margin: 4px;
+        color: #294537;
+        font: 15px system-ui;
+      }
+      label,
+      output {
+        display: block;
+      }
+      output {
+        margin: 8px 0;
+        font:
+          600 26px ui-monospace,
+          monospace;
+      }
+      input {
+        width: 95%;
+        height: 36px;
+        accent-color: __ACCENT__;
+      }
+      @media (prefers-color-scheme: dark) {
+        body {
+          color: #dcead9;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <label for="number">10進数 → __BASE__進数</label>
+    <output id="result" for="number" aria-live="polite"></output>
+    <input id="number" type="range" min="0" max="__MAX__" value="__VALUE__" />
+    <script nonce="__TOKEN__">
+      const input = document.getElementById('number')
+      const output = document.getElementById('result')
+      const envelope = { v: 1, token: '__TOKEN__' }
+      function show() {
+        const digits = Number(input.value).toString(__BASE__).toUpperCase()
+        output.textContent = input.value + ' → ' + digits
+      }
+      show()
+      input.addEventListener('input', show)
+      input.addEventListener('change', () => {
+        parent.postMessage(
+          { ...envelope, type: 'set', value: Number(input.value) },
+          '*',
+        )
+      })
+      parent.postMessage({ ...envelope, type: 'ready' }, '*')
+    </script>
+  </body>
+</html>

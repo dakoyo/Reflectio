@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "type": {
+      "type": "string",
+      "const": "radix"
+    },
+    "presentation": {
+      "type": "string",
+      "const": "bits"
+    },
+    "base": {
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 16
+    },
+    "max": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 65535
+    },
+    "initial": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 65535
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180
+    }
+  },
+  "required": [
+    "type",
+    "base",
+    "max",
+    "initial",
+    "description"
+  ],
+  "additionalProperties": false
+}

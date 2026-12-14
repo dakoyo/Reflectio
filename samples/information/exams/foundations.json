@@ -1,0 +1,35 @@
+{
+  "id": "foundations",
+  "title": "基礎理解テスト",
+  "durationMinutes": 5,
+  "passingScorePercent": 70,
+  "shuffleQuestions": false,
+  "questions": [
+    {
+      "id": "e-basic-number",
+      "stageId": "binary",
+      "type": "numeric",
+      "prompt": "2進数の `110` を10進数に直してください。",
+      "answer": 6,
+      "tolerance": 0,
+      "explanation": "1になっている桁の重みを足すと 6 です。",
+      "points": 2
+    },
+    {
+      "id": "e-basic-gate",
+      "stageId": "logic",
+      "type": "true-false",
+      "prompt": "真 OR 偽 の結果は真である。",
+      "answer": true,
+      "explanation": "OR は少なくとも一方が真なら真です。"
+    },
+    {
+      "id": "e-basic-search",
+      "stageId": "search",
+      "type": "true-false",
+      "prompt": "未整列の配列でも線形探索が使える。",
+      "answer": true,
+      "explanation": "順番にすべての候補を調べられます。"
+    }
+  ]
+}

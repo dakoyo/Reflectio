@@ -1,0 +1,130 @@
+{
+  "questions": [
+    {
+      "id": "p-binary-a",
+      "stageId": "binary",
+      "type": "numeric",
+      "prompt": "2進数の `101` を10進数に直してください。",
+      "answer": 5,
+      "tolerance": 0,
+      "explanation": "1になっている桁の重みを足すと 5 です。"
+    },
+    {
+      "id": "p-binary-b",
+      "stageId": "binary",
+      "type": "numeric",
+      "prompt": "2進数の `111` を10進数に直してください。",
+      "answer": 7,
+      "tolerance": 0,
+      "explanation": "1になっている桁の重みを足すと 7 です。"
+    },
+    {
+      "id": "p-bit",
+      "stageId": "binary",
+      "type": "numeric",
+      "prompt": "3ビットで表現できる組み合わせは何通りですか？",
+      "answer": 8,
+      "tolerance": 0,
+      "explanation": "2 × 2 × 2 = 8 通りです。"
+    },
+    {
+      "id": "p-byte",
+      "stageId": "binary",
+      "type": "numeric",
+      "prompt": "2バイトは何ビットですか？",
+      "answer": 16,
+      "tolerance": 0,
+      "explanation": "1バイトは8ビットです。"
+    },
+    {
+      "id": "p-logic-a",
+      "stageId": "logic",
+      "type": "single-choice",
+      "prompt": "入力が異なるときだけ真を返す演算は？",
+      "options": [
+        {
+          "id": "and",
+          "label": "AND"
+        },
+        {
+          "id": "or",
+          "label": "OR"
+        },
+        {
+          "id": "xor",
+          "label": "XOR"
+        },
+        {
+          "id": "not",
+          "label": "NOT"
+        }
+      ],
+      "answer": "xor",
+      "explanation": "排他的論理和（XOR）です。"
+    },
+    {
+      "id": "p-logic-b",
+      "stageId": "logic",
+      "type": "multiple-choice",
+      "prompt": "2つの入力が真のときに真を返す演算をすべて選んでください。",
+      "options": [
+        {
+          "id": "and",
+          "label": "AND"
+        },
+        {
+          "id": "or",
+          "label": "OR"
+        },
+        {
+          "id": "xor",
+          "label": "XOR"
+        }
+      ],
+      "answer": [
+        "and",
+        "or"
+      ],
+      "explanation": "AND と OR はどちらも真です。XOR は偽です。"
+    },
+    {
+      "id": "p-logic-c",
+      "stageId": "logic",
+      "type": "short-text",
+      "prompt": "入力を反転する演算を英字で入力してください。",
+      "answer": [
+        "NOT"
+      ],
+      "explanation": "否定は NOT と書きます。"
+    },
+    {
+      "id": "p-search-a",
+      "stageId": "search",
+      "type": "true-false",
+      "prompt": "線形探索には整列済みの配列が必要である。",
+      "answer": false,
+      "explanation": "先頭から順に調べるため、整列は不要です。"
+    },
+    {
+      "id": "p-search-b",
+      "stageId": "search",
+      "type": "short-text",
+      "prompt": "候補をおよそ半分ずつに減らす探索法は？",
+      "answer": [
+        "二分探索",
+        "二分探索法",
+        "バイナリサーチ"
+      ],
+      "explanation": "整列済みの配列を利用する二分探索です。"
+    },
+    {
+      "id": "p-search-c",
+      "stageId": "search",
+      "type": "numeric",
+      "prompt": "5件の名簿の末尾にだけ目的の値があります。先頭からの線形探索で何件調べますか？",
+      "answer": 5,
+      "tolerance": 0,
+      "explanation": "5件すべてを調べます。"
+    }
+  ]
+}

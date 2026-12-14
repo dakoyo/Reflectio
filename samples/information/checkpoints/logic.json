@@ -1,0 +1,13 @@
+{
+  "passingScorePercent": 80,
+  "questions": [
+    {
+      "id": "c-logic-one",
+      "stageId": "logic",
+      "type": "true-false",
+      "prompt": "AND は入力が両方とも真のときだけ真になる。",
+      "answer": true,
+      "explanation": "両方の条件が成立する必要があります。"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "fe-foundations",
+  "version": "1.0.0",
+  "title": "基本情報技術者",
+  "description": "基礎理論を、図と演習で学ぶコースです。",
+  "language": "ja",
+  "accentColor": "#315a47",
+  "worlds": [
+    {
+      "id": "theory",
+      "title": "基礎理論",
+      "stages": [
+        {
+          "id": "radix",
+          "title": "基数変換",
+          "estimatedMinutes": 5,
+          "content": "textbook/radix.md",
+          "checkpoint": "checkpoints/radix.json"
+        }
+      ]
+    }
+  ],
+  "exercises": ["exercises/questions.json"],
+  "exams": []
+}

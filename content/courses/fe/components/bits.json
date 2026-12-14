@@ -1,0 +1,8 @@
+{
+  "type": "radix",
+  "presentation": "bits",
+  "base": 2,
+  "max": 15,
+  "initial": 10,
+  "description": "桁をタップして、1になった桁の重みと合計を確かめましょう。"
+}

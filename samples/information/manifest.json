@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "information-basics",
+  "version": "1.0.0",
+  "title": "情報科学の基礎",
+  "description": "2進数から論理演算、探索アルゴリズムまで。コンピュータのしくみを3つのステージで学びます。",
+  "language": "ja",
+  "accentColor": "#315a47",
+  "cover": "cover.png",
+  "worlds": [
+    {
+      "id": "foundations",
+      "title": "情報の表現と処理",
+      "stages": [
+        {
+          "id": "binary",
+          "title": "2進数と情報の単位",
+          "estimatedMinutes": 8,
+          "content": "textbook/binary.md",
+          "checkpoint": "checkpoints/binary.json"
+        },
+        {
+          "id": "logic",
+          "title": "論理演算のしくみ",
+          "estimatedMinutes": 10,
+          "content": "textbook/logic.md",
+          "checkpoint": "checkpoints/logic.json"
+        },
+        {
+          "id": "search",
+          "title": "探索アルゴリズム",
+          "estimatedMinutes": 12,
+          "content": "textbook/search.md",
+          "checkpoint": "checkpoints/search.json"
+        }
+      ]
+    }
+  ],
+  "exercises": [
+    "exercises/questions.json"
+  ],
+  "exams": [
+    "exams/foundations.json",
+    "exams/applications.json"
+  ]
+}

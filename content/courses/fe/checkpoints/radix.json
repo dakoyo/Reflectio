@@ -1,0 +1,28 @@
+{
+  "feedback": "immediate",
+  "passingScorePercent": 0,
+  "questions": [
+    {
+      "id": "read-binary",
+      "type": "numeric",
+      "stageId": "radix",
+      "prompt": "2進数の **0110** は、10進数でいくつですか？",
+      "answer": 6,
+      "tolerance": 0,
+      "explanation": "左から並ぶ重みは8、4、2、1です。真ん中の2桁が1なので、4 + 2 = 6 になります。"
+    },
+    {
+      "id": "write-binary",
+      "type": "single-choice",
+      "stageId": "radix",
+      "prompt": "10進数の **11** を2進数で表すと、どれですか？",
+      "options": [
+        { "id": "nine", "label": "1001" },
+        { "id": "eleven", "label": "1011" },
+        { "id": "thirteen", "label": "1101" }
+      ],
+      "answer": "eleven",
+      "explanation": "11から8を引いた残りは3。4の位は0で、2と1を使います。8 + 2 + 1 = 11 なので、1011です。"
+    }
+  ]
+}

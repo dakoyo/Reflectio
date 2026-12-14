@@ -1,0 +1,49 @@
+{
+  "id": "applications",
+  "title": "応用力テスト",
+  "durationMinutes": 8,
+  "passingScorePercent": 75,
+  "shuffleQuestions": true,
+  "questions": [
+    {
+      "id": "e-app-number",
+      "stageId": "binary",
+      "type": "numeric",
+      "prompt": "符号なし4ビット整数の最大値は？",
+      "answer": 15,
+      "tolerance": 0,
+      "explanation": "16通りのうち0を含むため最大は15です。"
+    },
+    {
+      "id": "e-app-logic",
+      "stageId": "logic",
+      "type": "single-choice",
+      "prompt": "同じ値を2つ入力すると必ず偽になる演算は？",
+      "options": [
+        {
+          "id": "and",
+          "label": "AND"
+        },
+        {
+          "id": "or",
+          "label": "OR"
+        },
+        {
+          "id": "xor",
+          "label": "XOR"
+        }
+      ],
+      "answer": "xor",
+      "explanation": "XOR は異なる値の場合にだけ真になります。"
+    },
+    {
+      "id": "e-app-search",
+      "stageId": "search",
+      "type": "numeric",
+      "prompt": "1〜7の整列済み配列で中央から二分探索します。6が見つかるまでの比較回数は？",
+      "answer": 2,
+      "tolerance": 0,
+      "explanation": "中央の4と比較した後、右半分の中央に6があります。"
+    }
+  ]
+}

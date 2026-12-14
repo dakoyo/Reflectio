@@ -1,0 +1,23 @@
+{
+  "passingScorePercent": 80,
+  "questions": [
+    {
+      "id": "c-binary-one",
+      "stageId": "binary",
+      "type": "numeric",
+      "prompt": "2進数の `1010` を10進数に直してください。",
+      "answer": 10,
+      "tolerance": 0,
+      "explanation": "1になっている桁の重みを足すと 10 です。"
+    },
+    {
+      "id": "c-binary-two",
+      "stageId": "binary",
+      "type": "numeric",
+      "prompt": "1バイトは何ビットですか？",
+      "answer": 8,
+      "tolerance": 0,
+      "explanation": "8ビットで1バイトです。"
+    }
+  ]
+}

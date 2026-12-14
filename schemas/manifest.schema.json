@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "number",
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,63}$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d{1,6}\\.\\d{1,6}\\.\\d{1,6}$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1200
+    },
+    "language": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 35
+    },
+    "accentColor": {
+      "type": "string",
+      "pattern": "^#[\\da-fA-F]{6}$"
+    },
+    "cover": {
+      "type": "string",
+      "maxLength": 200,
+      "pattern": "^(?:[a-z0-9_-]+\\/)*[a-z0-9_-]+\\.[a-z0-9]+$"
+    },
+    "worlds": {
+      "minItems": 1,
+      "maxItems": 32,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,63}$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 180
+          },
+          "stages": {
+            "minItems": 1,
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]{0,63}$"
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 180
+                },
+                "estimatedMinutes": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 1440
+                },
+                "content": {
+                  "type": "string",
+                  "maxLength": 200,
+                  "pattern": "^(?:[a-z0-9_-]+\\/)*[a-z0-9_-]+\\.[a-z0-9]+$"
+                },
+                "checkpoint": {
+                  "type": "string",
+                  "maxLength": 200,
+                  "pattern": "^(?:[a-z0-9_-]+\\/)*[a-z0-9_-]+\\.[a-z0-9]+$"
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "content",
+                "checkpoint"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "stages"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "exercises": {
+      "maxItems": 100,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 200,
+        "pattern": "^(?:[a-z0-9_-]+\\/)*[a-z0-9_-]+\\.[a-z0-9]+$"
+      }
+    },
+    "exams": {
+      "maxItems": 100,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 200,
+        "pattern": "^(?:[a-z0-9_-]+\\/)*[a-z0-9_-]+\\.[a-z0-9]+$"
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "id",
+    "version",
+    "title",
+    "language",
+    "accentColor",
+    "worlds",
+    "exercises",
+    "exams"
+  ],
+  "additionalProperties": false
+}
