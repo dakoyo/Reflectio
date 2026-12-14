@@ -1,3 +1,4 @@
+import { rememberLearning } from './learning-location'
 import { saveAnswer, recoverAnswer } from '../storage/answer-draft'
 import { useEffect, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
@@ -137,9 +138,9 @@ function Results({ book, s }: { book: StoredBook; s: Session }) {
         <ArrowLeft size={16} />
         {s.feedback ? 'ホームに戻る' : labels[s.kind] + 'に戻る'}
       </button>
-      <p className="kicker">
-        {s.title} · v{s.version}
-      </p>
+      {!s.feedback && s.title !== labels[s.kind] && (
+        <p className="kicker">{s.title}</p>
+      )}
       <h1>{s.feedback ? 'レッスン完了' : labels[s.kind] + 'の結果'}</h1>
       <section
         className={s.feedback ? 'score-box lesson-complete' : 'score-box'}
@@ -241,6 +242,10 @@ export function SessionPage({ book, id }: { book: StoredBook; id: string }) {
       active = false
     }
   }, [id])
+  const belongsToBook = s?.packageId === book.id
+  useEffect(() => {
+    if (belongsToBook && s?.id === id) rememberLearning(book.id, 'session', id)
+  }, [belongsToBook, s?.id, book.id, id])
   return readyId === id && s && s.packageId === book.id ? (
     s.finished === null ? (
       <Taking book={book} s={s} />
@@ -280,9 +285,9 @@ function Taking({ book, s }: { book: StoredBook; s: Session }) {
         <ArrowLeft size={16} />
         保存して戻る
       </button>
-      <p className="kicker">
-        {s.feedback ? (last ? '仕上げの演習' : '確認問題') : labels[s.kind]}
-      </p>
+      {s.feedback && (
+        <p className="kicker">{last ? '仕上げの演習' : '確認問題'}</p>
+      )}
       <h1>{s.title}</h1>
       <div className="question-head">
         <b>
@@ -295,7 +300,12 @@ function Taking({ book, s }: { book: StoredBook; s: Session }) {
           </span>
         )}
       </div>
-      <progress className="q-progress" max={questions.length} value={i + 1} />
+      <progress
+        aria-label="問題の進捗"
+        className="q-progress"
+        max={questions.length}
+        value={i + 1}
+      />
       {s.kind === 'exam' && (
         <div className="question-jump" aria-label="問題移動">
           {questions.map((item, n) => (

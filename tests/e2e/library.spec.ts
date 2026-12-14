@@ -8,7 +8,7 @@ test('ZIPからステージを開き、変換器で2進数を確認', async ({ p
   })
   await importSample(page)
   await page.screenshot({ path: info.outputPath('map.png'), fullPage: true })
-  await page.getByRole('button', { name: '学習を始める' }).click()
+  await page.getByRole('button', { name: /2進数と情報の単位/ }).click()
   await expect(
     page.getByRole('heading', { name: '0 と 1 で数を表す' }),
   ).toBeVisible()
@@ -30,7 +30,7 @@ test('読書位置・部品の値を復元し、互換更新後も学習を続�
   page,
 }, info) => {
   await importSample(page)
-  await page.getByRole('button', { name: '学習を始める' }).click()
+  await page.getByRole('button', { name: /2進数と情報の単位/ }).click()
   const box = page.getByRole('heading', { name: '2進数変換シミュレーター' })
   await box.scrollIntoViewIfNeeded()
   const range = page.frameLocator('iframe').getByRole('slider')
@@ -40,7 +40,7 @@ test('読書位置・部品の値を復元し、互換更新後も学習を続�
     '11 → 1011',
   )
   await page
-    .getByRole('heading', { name: '章末問題', exact: true })
+    .getByRole('button', { name: '章末問題に挑戦' })
     .scrollIntoViewIfNeeded()
   const position = await page.evaluate(() => scrollY)
   expect(position).toBeGreaterThan(100)
@@ -57,6 +57,7 @@ test('読書位置・部品の値を復元し、互換更新後も学習を続�
   )
   await page.screenshot({ path: info.outputPath('reader.png') })
   await page.getByRole('button', { name: 'ホーム', exact: true }).click()
+  await page.getByRole('button', { name: '本棚', exact: true }).click()
   await page.getByLabel('教材ZIPを選択').setInputFiles('public/information.zip')
   await expect(
     page.getByRole('dialog', { name: '教材の更新を確認' }),
@@ -65,7 +66,7 @@ test('読書位置・部品の値を復元し、互換更新後も学習を続�
   await expect(
     page.getByRole('button', { name: /2進数と情報の単位 学習中/ }),
   ).toBeVisible()
-  await page.getByRole('button', { name: '学習を続ける' }).click()
+  await page.getByRole('button', { name: /2進数と情報の単位 学習中/ }).click()
   await expect(box).toBeVisible()
   expect(
     await page.evaluate(

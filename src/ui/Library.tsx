@@ -1,22 +1,13 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import {
   ArrowRight,
-  ArchiveRestore,
-  BookOpen,
-  Check,
-  ChevronRight,
   Download,
   Ellipsis,
-  Flame,
   FolderOpen,
   Layers3,
-  LibraryBig,
   Plus,
-  ShieldCheck,
   Trash2,
-  Upload,
-  FileArchive,
 } from 'lucide-react'
 import {
   db,
@@ -25,44 +16,21 @@ import {
   differences,
   type StoredBook,
 } from '../storage/db'
-import { dayKey, studyStreak } from '../domain/learning'
 import { stages, type Book } from '../rpf/read'
 import { inspectFile } from '../rpf/import'
-import { Brand, Dialog, download, go, LocalImage, run } from './common'
+import { Dialog, download, go, run } from './common'
 import { asBlob } from '../rpf/binary'
-import { FeaturedLesson } from './FeaturedLesson'
-import { BackupPanel } from './BackupPanel'
+import { BookCover } from './BookCover'
+import { bundled, openBundledBook } from './bundled-book'
+import sample from '../../samples/information/manifest.json'
+import sampleCover from '../../samples/information/cover.png'
+
 export function Library() {
   const books = useLiveQuery(
     () => db.books.orderBy('imported').reverse().toArray(),
     [],
   )
   const progress = useLiveQuery(() => db.progress.toArray(), []) ?? []
-  const days = useLiveQuery(
-    () => db.attempts.orderBy('day').uniqueKeys(),
-    [],
-  ) as string[] | undefined
-  const [today, setToday] = useState(() => new Date())
-  useEffect(() => {
-    const midnight = new Date(today)
-    midnight.setHours(24, 0, 0, 0)
-    const refresh = () => setToday(new Date())
-    const timer = setTimeout(
-      refresh,
-      Math.max(1, midnight.getTime() - Date.now()),
-    )
-    document.addEventListener('visibilitychange', refresh)
-    return () => {
-      clearTimeout(timer)
-      document.removeEventListener('visibilitychange', refresh)
-    }
-  }, [today])
-  const seenDays = new Set(days),
-    week = Array.from({ length: 7 }, (_, i) => {
-      const d = new Date(today)
-      d.setDate(d.getDate() - ((d.getDay() + 6) % 7) + i)
-      return d
-    })
   const input = useRef<HTMLInputElement>(null),
     [busy, setBusy] = useState(false),
     [drag, setDrag] = useState(false)
@@ -73,10 +41,7 @@ export function Library() {
     } | null>(null),
     [error, setError] = useState('')
   const [manage, setManage] = useState<StoredBook | null>(null),
-    [remove, setRemove] = useState(false),
-    [backup, setBackup] = useState(false)
-  const [ready, setReady] = useState(!!navigator.serviceWorker?.controller)
-  useLiveOffline(setReady)
+    [remove, setRemove] = useState(false)
   const inspect = async (file: Blob) => {
     setBusy(true)
     setError('')
@@ -96,190 +61,143 @@ export function Library() {
       await inspect(await r.blob())
     })
   const diff = preview?.old ? differences(preview.old, preview.book) : null
+
   return (
     <div
-      className="library-page"
-      onDragOver={(e) => e.preventDefault()}
-      onDrop={(e) => {
-        e.preventDefault()
+      className={drag ? 'bookshelf dragging' : 'bookshelf'}
+      onDragOver={(event) => {
+        if (event.dataTransfer.types.includes('Files')) {
+          event.preventDefault()
+          setDrag(true)
+        }
+      }}
+      onDragLeave={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null))
+          setDrag(false)
+      }}
+      onDrop={(event) => {
+        event.preventDefault()
         setDrag(false)
-        if (e.dataTransfer.files[0] && !preview && !busy)
-          void inspect(e.dataTransfer.files[0])
+        if (event.dataTransfer.files[0] && !preview && !busy)
+          void inspect(event.dataTransfer.files[0])
       }}
     >
-      <header className="masthead">
-        <div className="wrap mast-inner">
-          <Brand />
-          <div className="tools">
-            <span
-              className="offline"
-              title={ready ? 'オフライン利用可' : '端末内に保存'}
-            >
-              <ShieldCheck size={16} />
-              <span>{ready ? 'オフライン利用可' : '端末内に保存'}</span>
-            </span>
-            <button className="utility" onClick={() => setBackup(true)}>
-              <ArchiveRestore size={16} />
-              <span>バックアップ</span>
-            </button>
-          </div>
-        </div>
+      <header className="page-heading shelf-heading">
+        <h1>本棚</h1>
+        <button
+          className="primary"
+          disabled={busy}
+          onClick={() => input.current?.click()}
+        >
+          <Plus size={18} aria-hidden="true" />
+          教材を追加
+        </button>
       </header>
-      <main className="wrap home">
-        <div className="page-title">
-          <div>
-            <p className="date">
-              {today.toLocaleDateString('ja-JP', {
-                year: 'numeric',
-                month: 'long',
-                day: 'numeric',
-                weekday: 'long',
-              })}
-            </p>
-            <h1>学習ライブラリ</h1>
-          </div>
-          <button
-            className="primary"
-            disabled={busy}
-            onClick={() => input.current?.click()}
-          >
-            <Plus size={19} />
-            教材を追加
-          </button>
-        </div>
-        <input
-          ref={input}
-          type="file"
-          className="hidden"
-          accept=".zip"
-          aria-label="教材ZIPを選択"
-          onChange={(e) => {
-            const f = e.target.files?.[0]
-            e.target.value = ''
-            if (f) void inspect(f)
-          }}
-        />
-        {busy && <p role="status">教材を検証しています…</p>}
-        <div className="home-grid">
-          <FeaturedLesson />
-          <section className="activity">
-            <div className="activity-head">
-              <span className="flame">
-                <Flame size={20} />
-              </span>
-              <h2>連続学習日数</h2>
-            </div>
-            <div className="streak">
-              <b>{studyStreak(seenDays, today)}</b>
-              <span>日</span>
-            </div>
-            <div className="week-title">
-              今週の学習
-              <span>
-                {week[0].getMonth() + 1}/{week[0].getDate()} –{' '}
-                {week[6].getMonth() + 1}/{week[6].getDate()}
-              </span>
-            </div>
-            <div className="week">
-              {week.map((d) => (
-                <div
-                  className={dayKey(d) === dayKey(today) ? 'today' : ''}
-                  key={dayKey(d)}
-                  aria-label={
-                    dayKey(d) +
-                    (seenDays.has(dayKey(d)) ? ' 学習済み' : ' 学習記録なし')
-                  }
-                >
-                  <span>{'日月火水木金土'[d.getDay()]}</span>
-                  <i>
-                    {seenDays.has(dayKey(d)) ? <Check size={13} /> : <small />}
-                  </i>
-                </div>
-              ))}
-            </div>
-          </section>
-        </div>
-        <section className="shelf">
-          <div className="section-heading">
-            <div>
-              <LibraryBig size={23} />
-              <h2>マイ教材</h2>
-              <span className="count">{books?.length ?? 0} 冊</span>
-            </div>
-          </div>
-          {!books?.some((b) => b.id === 'information-basics') && (
-            <button
-              className="sample-link"
-              onClick={openSample}
-              disabled={busy}
-            >
-              <BookOpen size={18} />
-              サンプル教材「情報科学の基礎」を試す
-              <ChevronRight size={16} />
-            </button>
+      <input
+        ref={input}
+        type="file"
+        className="hidden"
+        accept=".zip"
+        aria-label="教材ZIPを選択"
+        onChange={(event) => {
+          const file = event.target.files?.[0]
+          event.target.value = ''
+          if (file) void inspect(file)
+        }}
+      />
+      {busy && <p role="status">教材を読み込んでいます…</p>}
+      {books && (
+        <ul className="shelf-grid" aria-label="教材">
+          {!books.some((book) => book.id === bundled.id) && (
+            <li>
+              <button
+                className="shelf-book"
+                aria-label={bundled.title}
+                disabled={busy}
+                onClick={() =>
+                  run(async () => {
+                    setBusy(true)
+                    try {
+                      await openBundledBook()
+                      go(bundled.id)
+                    } finally {
+                      setBusy(false)
+                    }
+                  })
+                }
+              >
+                <BookCover id={bundled.id} title={bundled.title} />
+              </button>
+              <div className="shelf-meta">未学習</div>
+            </li>
           )}
-          {books?.map((b) => {
-            const list = stages(b),
-              count = list.filter((s) =>
-                cleared(
-                  b,
-                  s.id,
-                  progress.find(
-                    (p) => p.packageId === b.id && p.stageId === s.id,
-                  ),
+          {books.map((book) => {
+            const lessons = stages(book)
+            const count = lessons.filter((stage) =>
+              cleared(
+                book,
+                stage.id,
+                progress.find(
+                  (item) =>
+                    item.packageId === book.id && item.stageId === stage.id,
                 ),
-              ).length
+              ),
+            ).length
             return (
-              <article className="book-row" key={b.id}>
-                <button className="book-open" onClick={() => go(b.id)}>
-                  {b.manifest.cover ? (
-                    <LocalImage
-                      blob={b.images[b.manifest.cover]}
-                      className="thumb"
-                    />
-                  ) : (
-                    <BookOpen />
-                  )}
-                  <div>
-                    <h3>{b.manifest.title}</h3>
-                    <span>
-                      {count} / {list.length} ステージ攻略
-                    </span>
-                    <progress value={count} max={list.length} />
-                  </div>
-                  <ChevronRight />
-                </button>
+              <li key={book.id}>
                 <button
-                  className="icon-button"
-                  aria-label={b.manifest.title + 'の管理'}
-                  onClick={() => {
-                    setManage(b)
-                    setRemove(false)
-                  }}
+                  className="shelf-book"
+                  aria-label={book.manifest.title}
+                  onClick={() => go(book.id)}
                 >
-                  <Ellipsis />
+                  <BookCover
+                    id={book.id}
+                    title={book.manifest.title}
+                    book={book}
+                  />
                 </button>
-              </article>
+                <div className="shelf-meta">
+                  <progress
+                    aria-label={book.manifest.title + 'の進捗'}
+                    value={count}
+                    max={lessons.length}
+                  />
+                  <span>
+                    {count}/{lessons.length}
+                  </span>
+                  <button
+                    className="icon-button"
+                    aria-label={book.manifest.title + 'の管理'}
+                    onClick={() => {
+                      setManage(book)
+                      setRemove(false)
+                    }}
+                  >
+                    <Ellipsis size={20} aria-hidden="true" />
+                  </button>
+                </div>
+              </li>
             )
           })}
-          <button
-            className={'dropzone ' + (drag ? 'drag' : '')}
-            onDragEnter={() => setDrag(true)}
-            onDragLeave={() => setDrag(false)}
-            onClick={() => input.current?.click()}
-            disabled={busy}
-          >
-            <span className="zip-icon">
-              <FileArchive size={26} />
-            </span>
-            <span>
-              <strong>教材ZIPをインポート</strong>
-              <small>ファイルを選択、またはここにドロップ</small>
-            </span>
-            <Upload size={18} />
-          </button>
-        </section>
-      </main>
+          {!books.some((book) => book.id === sample.id) && (
+            <li>
+              <button
+                className="shelf-book"
+                aria-label={sample.title + 'のサンプルを試す'}
+                disabled={busy}
+                onClick={openSample}
+              >
+                <BookCover
+                  id={sample.id}
+                  title={sample.title}
+                  previewImage={sampleCover}
+                />
+              </button>
+              <div className="shelf-meta">サンプル</div>
+            </li>
+          )}
+        </ul>
+      )}
       {preview && (
         <Dialog
           title={preview.old ? '教材の更新を確認' : '教材を追加'}
@@ -348,7 +266,7 @@ export function Library() {
           {remove ? (
             <>
               <p>
-                教材をライブラリから削除します。学習記録は端末に残り、同じIDの教材を再追加すると利用できます。
+                教材を本棚から削除します。学習記録は端末に残り、同じIDの教材を再追加すると利用できます。
               </p>
               <button
                 className="danger"
@@ -398,17 +316,6 @@ export function Library() {
           )}
         </Dialog>
       )}
-      {backup && <BackupPanel close={() => setBackup(false)} />}
     </div>
   )
-}
-function useLiveOffline(set: (ready: boolean) => void) {
-  useEffect(() => {
-    const sw = navigator.serviceWorker
-    if (!sw) return
-    const changed = () => set(!!sw.controller)
-    sw.addEventListener('controllerchange', changed)
-    changed()
-    return () => sw.removeEventListener('controllerchange', changed)
-  }, [set])
 }

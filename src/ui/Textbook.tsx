@@ -1,14 +1,13 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import {
   ArrowLeft,
   ArrowRight,
-  BookOpen,
   Check,
+  ChevronRight,
   Clock3,
-  Flag,
   LocateFixed,
-  MapPin,
+  Play,
 } from 'lucide-react'
 import { stages } from '../rpf/read'
 import { blocks } from '../rpf/markdown'
@@ -24,6 +23,7 @@ import type { Progress } from '../storage/models'
 import { ComponentFrame } from '../genui/Frame'
 import { go, run } from './common'
 import { Markdown } from './Markdown'
+import { rememberLearning } from './learning-location'
 
 export function StageMap({
   book,
@@ -32,159 +32,124 @@ export function StageMap({
   book: StoredBook
   progress: Progress[]
 }) {
-  const all = stages(book),
-    record = (id: string) => progress.find((p) => p.stageId === id)
-  const done = (id: string) => cleared(book, id, record(id))
-  const recent = [...progress]
-    .filter((p) => all.some((s) => s.id === p.stageId))
-    .sort((a, b) => b.viewedAt - a.viewedAt)
-  const lastClear =
+  const all = stages(book)
+  const records = new Map(progress.map((item) => [item.stageId, item]))
+  const done = (id: string) => cleared(book, id, records.get(id))
+  const recent = progress.filter((item) =>
+    all.some((stage) => stage.id === item.stageId),
+  )
+  const completed = all.filter((stage) => done(stage.id)).length
+  const lastClear = recent
+    .filter((item) => done(item.stageId))
+    .sort((a, b) => (b.clearedAt ?? 0) - (a.clearedAt ?? 0))[0]
+  const next =
     recent
-      .filter((p) => done(p.stageId))
-      .sort((a, b) => (b.clearedAt ?? 0) - (a.clearedAt ?? 0))[0]?.stageId ??
-    all[0].id
-  const resume =
-    recent.find((p) => !done(p.stageId))?.stageId ??
-    all.find((s) => !done(s.id))?.id ??
-    recent[0]?.stageId ??
-    all[0].id
-  const [selected, setSelected] = useState(resume),
-    current = all.find((s) => s.id === selected) ?? all[0],
-    rail = useRef<HTMLDivElement>(null)
-  const y = (i: number) => (i % 2 === 0 ? 130 : 74)
-  const width = Math.max(630, all.length * 188 + 92)
-  const x = (i: number) => 86 + i * 188
-  const path = all
-    .map((_, i) =>
-      i
-        ? `C ${x(i) - 92} ${y(i - 1)} ${x(i) - 96} ${y(i)} ${x(i)} ${y(i)}`
-        : `M ${x(i)} ${y(i)}`,
+      .filter((item) => !done(item.stageId))
+      .sort((a, b) => b.viewedAt - a.viewedAt)[0]?.stageId ??
+    all.find((stage) => !done(stage.id))?.id
+  const active =
+    useLiveQuery(
+      () =>
+        db.sessions
+          .where('[packageId+kind]')
+          .equals([book.id, 'checkpoint'])
+          .filter((session) => session.finished === null)
+          .toArray(),
+      [book.id],
+    ) ?? []
+  const roadmap = useRef<HTMLElement>(null)
+
+  function locate() {
+    const target = roadmap.current?.querySelector<HTMLButtonElement>(
+      '[data-stage="' + (lastClear?.stageId ?? next ?? all[0].id) + '"]',
     )
-    .join(' ')
-  function locate(id: string) {
-    setSelected(id)
-    rail.current
-      ?.querySelector<HTMLButtonElement>('[data-id="' + id + '"]')
-      ?.scrollIntoView({
-        block: 'nearest',
-        inline: 'center',
-        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches
-          ? 'instant'
-          : 'smooth',
-      })
+    target?.focus({ preventScroll: true })
+    target?.scrollIntoView({
+      block: 'center',
+      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches
+        ? 'instant'
+        : 'smooth',
+    })
   }
   return (
-    <>
-      <p className="kicker">
-        <BookOpen size={16} />
-        教科書
-      </p>
-      <h1>{book.manifest.title}</h1>
-      <p className="intro">{book.manifest.description}</p>
-      <div className="section-heading">
-        <h2>ステージマップ</h2>
-        <button className="utility" onClick={() => locate(lastClear)}>
-          <LocateFixed size={16} />
-          最新の学習地点へ
-        </button>
-      </div>
-      <div
-        ref={rail}
-        className="map-rail"
-        tabIndex={0}
-        aria-label="ステージマップ 横スクロール"
-      >
-        <div className="map-inner" style={{ minWidth: width }}>
-          <svg
-            viewBox={`0 0 ${width} 240`}
-            width="100%"
-            preserveAspectRatio="none"
-            height="240"
-            aria-hidden="true"
-          >
-            <g fill="none" stroke="var(--route)" opacity=".4">
-              {[0, 1, 2, 3, 4, 5, 6].map((i) => (
-                <path
-                  key={i}
-                  d={`M ${width - 190 + i * 10} -8 q 38 0 49 24 t 60 22 t 88 49`}
-                />
-              ))}
-            </g>
-            <g stroke="var(--route)" fill="var(--soft)" strokeWidth="1.6">
-              {[42, 56, width - 83, width - 67, width - 54].map((px, i) => (
-                <g
-                  key={px}
-                  transform={`translate(${px} ${i < 2 ? 45 + i * 5 : 173 + (i % 2) * 9})`}
-                >
-                  <path d="M0 4 V-3 M-5 0 L0 -10 L5 0 Z" />
-                </g>
-              ))}
-            </g>
-            <path d={path} fill="none" stroke="var(--route)" strokeWidth="13" />
-            <path
-              d={path}
-              fill="none"
-              stroke="var(--paper)"
-              strokeWidth="2"
-              strokeDasharray="5 7"
-            />
-          </svg>
-          {all.map((s, i) => (
-            <button
-              className={
-                'node ' +
-                (selected === s.id ? 'selected ' : '') +
-                (done(s.id) ? 'done' : record(s.id) ? 'started' : '') +
-                (s.id === resume ? ' recommended' : '')
-              }
-              key={s.id}
-              data-id={s.id}
-              onClick={() => setSelected(s.id)}
-              aria-pressed={s.id === selected}
-              style={{ left: (x(i) / width) * 100 + '%', top: y(i) }}
-            >
-              <i>{done(s.id) ? <Check /> : String(i + 1).padStart(2, '0')}</i>
-              <b>{s.title}</b>
-              <small>
-                {done(s.id) ? '攻略済み' : record(s.id) ? '学習中' : '未学習'}
-              </small>
-            </button>
-          ))}
-        </div>
-      </div>
-      <div className="stage-detail">
+    <section className="roadmap" ref={roadmap}>
+      <div className="roadmap-heading">
         <div>
-          <p className="kicker">
-            <MapPin size={15} />
-            {
-              book.manifest.worlds.find((w) =>
-                w.stages.some((s) => s.id === current.id),
-              )?.title
-            }{' '}
-            · ステージ {all.indexOf(current) + 1}
-          </p>
-          <h2>{current.title}</h2>
+          <h2>ステージマップ</h2>
           <p>
-            {current.estimatedMinutes && `約 ${current.estimatedMinutes} 分 · `}
-            {book.checkpoints[current.checkpoint].questions.length} 問の章末問題
+            {completed} / {all.length} 完了
           </p>
         </div>
-        <button
-          className="primary"
-          onClick={() => go(book.id, 'read', current.id)}
-        >
-          {record(current.id) ? '本文を開く' : '学習を始める'}
-          <ArrowRight size={17} />
-        </button>
+        {recent.length > 0 && (
+          <button
+            className="icon-button"
+            aria-label="最新の学習地点へ"
+            title="最新の学習地点へ"
+            onClick={locate}
+          >
+            <LocateFixed size={20} aria-hidden="true" />
+          </button>
+        )}
       </div>
-      <button
-        className="text-button"
-        onClick={() => go(book.id, 'read', resume)}
-      >
-        学習を続ける
-        <ArrowRight size={16} />
-      </button>
-    </>
+      {book.manifest.worlds.map((world) => (
+        <section className="roadmap-world" key={world.id}>
+          <h3>{world.title}</h3>
+          <ol className="lesson-path">
+            {world.stages.map((stage) => {
+              const current = stage.id === next
+              const complete = done(stage.id)
+              const session = active.find((item) => item.target === stage.id)
+              const status = complete
+                ? '攻略済み'
+                : session || records.has(stage.id)
+                  ? '学習中'
+                  : current
+                    ? '次のレッスン'
+                    : '未学習'
+              return (
+                <li key={stage.id}>
+                  <button
+                    data-stage={stage.id}
+                    className="lesson-row"
+                    aria-label={stage.title + ' ' + status}
+                    onClick={() =>
+                      session
+                        ? go(book.id, 'session', session.id)
+                        : go(book.id, 'read', stage.id)
+                    }
+                  >
+                    <span
+                      className={`lesson-node${complete ? ' done' : current ? ' current' : ''}`}
+                      aria-hidden="true"
+                    >
+                      {complete ? (
+                        <Check size={19} />
+                      ) : current ? (
+                        <Play size={16} />
+                      ) : (
+                        <span />
+                      )}
+                    </span>
+                    <span className="lesson-row-copy">
+                      <strong>{stage.title}</strong>
+                      {(current || stage.estimatedMinutes) && (
+                        <small>
+                          {current && status}
+                          {current && stage.estimatedMinutes && ' · '}
+                          {stage.estimatedMinutes &&
+                            stage.estimatedMinutes + '分'}
+                        </small>
+                      )}
+                    </span>
+                    <ChevronRight size={17} aria-hidden="true" />
+                  </button>
+                </li>
+              )
+            })}
+          </ol>
+        </section>
+      ))}
+    </section>
   )
 }
 export function Reader({ book, stage }: { book: StoredBook; stage: Stage }) {
@@ -207,6 +172,7 @@ function ReaderBody({
 }) {
   const start = useRef(initial)
   useLayoutEffect(() => {
+    rememberLearning(book.id, 'read', stage.id)
     const key = 'reflectio:reading-position'
     const scope = book.generation + '/' + stage.id
     let position = start.current
@@ -257,16 +223,13 @@ function ReaderBody({
         <ArrowLeft size={17} />
         ステージマップ
       </button>
-      <p className="kicker">
-        ステージ {stages(book).findIndex((s) => s.id === stage.id) + 1}　
-        {stage.estimatedMinutes && (
-          <>
-            <Clock3 size={15} />
-            {stage.estimatedMinutes} 分
-          </>
-        )}
-      </p>
       <h1>{stage.title}</h1>
+      {stage.estimatedMinutes && (
+        <p className="lesson-time">
+          <Clock3 size={16} aria-hidden="true" />
+          {stage.estimatedMinutes}分
+        </p>
+      )}
       {blocks(book.pages[stage.content], stage.content).map((b, i) =>
         b.kind === 'markdown' ? (
           <Markdown key={i} text={b.text} images={book.images} />
@@ -284,13 +247,10 @@ function ReaderBody({
         ),
       )}
       <section className="checkpoint">
-        <Flag />
-        <h2>{c.feedback ? '理解を確かめる' : '章末問題'}</h2>
+        <h2 className="sr-only">{c.feedback ? '確認問題' : '章末問題'}</h2>
         <p>
-          全 {c.questions.length} 問 ·{' '}
-          {c.feedback
-            ? '回答ごとに解説を表示'
-            : `合格ライン ${c.passingScorePercent ?? 80}%`}
+          {c.questions.length} 問
+          {!c.feedback && ` · 合格ライン ${c.passingScorePercent ?? 80}%`}
         </p>
         <button
           className="primary"

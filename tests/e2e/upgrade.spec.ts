@@ -17,7 +17,7 @@ test('旧配布物で作成した学習履歴を同じオリジンの新版で�
     const file = resolve(prior!, '.' + (path === '/' ? '/index.html' : path))
     await route.fulfill({ path: file })
   })
-  await importSample(page)
+  await importSample(page, true)
   await page.getByRole('button', { name: '学習を始める' }).click()
   await page
     .getByRole('button', { name: 'ステージマップ', exact: true })
@@ -41,9 +41,12 @@ test('旧配布物で作成した学習履歴を同じオリジンの新版で�
   await context.unrouteAll({ behavior: 'wait' })
   await page.goto('about:blank')
   await page.goto('/')
-  await expect(page.getByRole('heading', { name: '基数変換' })).toBeVisible()
   await expect(
-    page.getByRole('button', { name: /情報科学の基礎.*ステージ攻略/ }),
+    page.getByRole('heading', { name: '演習', exact: true }),
+  ).toBeVisible()
+  await page.getByRole('button', { name: '本棚', exact: true }).click()
+  await expect(
+    page.getByRole('button', { name: '情報科学の基礎', exact: true }),
   ).toBeVisible()
   await page.goto(sessionUrl)
   await expect(page.locator('.feedback .prose')).toHaveText(

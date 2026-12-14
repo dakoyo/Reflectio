@@ -76,7 +76,7 @@ export function Brand() {
   return (
     <button
       className="brand"
-      aria-label="Reflectio ライブラリへ"
+      aria-label="Reflectio ホームへ"
       onClick={() => go()}
     >
       <img src="/icon.svg" alt="" />

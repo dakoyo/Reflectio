@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowRight, Layers3, Target } from 'lucide-react'
+import { ArrowRight, Target } from 'lucide-react'
 import { selectPractice } from '../domain/learning'
 import { stages } from '../rpf/read'
 import {
@@ -87,11 +87,7 @@ function PracticeForm({
   }
   return (
     <>
-      <p className="kicker">
-        <Layers3 size={16} />
-        {book.manifest.title}
-      </p>
-      <h1>演習</h1>
+      <h2 className="mode-title">演習・復習</h2>
       {active ? (
         <section className="panel">
           <h2>進行中の演習</h2>

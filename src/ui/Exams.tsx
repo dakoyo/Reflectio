@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowRight, ClipboardList } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { score } from '../domain/learning'
 import { db, startSession, type StoredBook } from '../storage/db'
 import { go, run } from './common'
@@ -18,11 +18,7 @@ export function Exams({ book }: { book: StoredBook }) {
     .sort((a, b) => (b.finished ?? 0) - (a.finished ?? 0))
   return (
     <>
-      <p className="kicker">
-        <ClipboardList size={16} />
-        {book.manifest.title}
-      </p>
-      <h1>模擬試験</h1>
+      <h2 className="mode-title">模擬試験</h2>
       <div className="exam-list">
         {book.exams.map((e) => {
           const active = history.find(

@@ -2,6 +2,9 @@ import { createRoot } from 'react-dom/client'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Library } from './ui/Library'
+import { Home } from './ui/Home'
+import { MyPage } from './ui/MyPage'
+import { AppShell, appSection } from './ui/AppShell'
 import { Dialog } from './ui/common'
 import { db } from './storage/db'
 import { useExamExpiry } from './ui/useExamExpiry'
@@ -26,16 +29,31 @@ function App() {
     }
   }, [])
   const route = hash.replace(/^#\/?/, '').split('/').filter(Boolean)
+  const packageId = route[0] === appSection ? undefined : route[0]
+  const page =
+    route[0] === appSection && (route[1] === 'books' || route[1] === 'me')
+      ? route[1]
+      : 'home'
   const book = useLiveQuery(
-    async () => (route[0] ? ((await db.books.get(route[0])) ?? null) : null),
-    [route[0]],
+    async () => (packageId ? ((await db.books.get(packageId)) ?? null) : null),
+    [packageId],
   )
   return (
     <>
-      {route[0] && book === undefined ? null : book ? (
-        <Package key={book.id} book={book} route={route.slice(1)} />
+      {packageId && book?.id === packageId ? (
+        <Package key={packageId} book={book} route={route.slice(1)} />
+      ) : packageId && book === undefined ? (
+        <p role="status">読み込み中…</p>
       ) : (
-        <Library />
+        <AppShell page={page}>
+          {page === 'books' ? (
+            <Library />
+          ) : page === 'me' ? (
+            <MyPage />
+          ) : (
+            <Home />
+          )}
+        </AppShell>
       )}
       {error && (
         <Dialog title="操作を完了できませんでした" close={() => setError('')}>

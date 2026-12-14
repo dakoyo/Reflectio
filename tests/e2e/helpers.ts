@@ -1,6 +1,8 @@
 import { expect, type Page } from '@playwright/test'
-export async function importSample(page: Page) {
+export async function importSample(page: Page, legacy = false) {
   await page.goto('/')
+  if (!legacy)
+    await page.getByRole('button', { name: '本棚', exact: true }).click()
   await page.getByLabel('教材ZIPを選択').setInputFiles('public/information.zip')
   await page.getByRole('button', { name: '追加して開く' }).click()
   await expect(

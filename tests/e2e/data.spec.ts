@@ -8,23 +8,24 @@ test('不正ZIPを拒否し、サンプル経路でGenUIを隔離する', async 
       remote.push(r.url())
   })
   await page.goto('/')
-  await page
-    .getByLabel('教材ZIPを選択')
-    .setInputFiles({
-      name: 'invalid.zip',
-      mimeType: 'application/zip',
-      buffer: Buffer.from(
-        zipSync({
-          'manifest.json': strToU8('{}'),
-          'unsupported.js': strToU8(''),
-        }),
-      ),
-    })
+  await page.getByRole('button', { name: '本棚', exact: true }).click()
+  await page.getByLabel('教材ZIPを選択').setInputFiles({
+    name: 'invalid.zip',
+    mimeType: 'application/zip',
+    buffer: Buffer.from(
+      zipSync({
+        'manifest.json': strToU8('{}'),
+        'unsupported.js': strToU8(''),
+      }),
+    ),
+  })
   await expect(page.getByRole('alert')).toContainText('SCHEMA')
   await page.getByRole('button', { name: '閉じる' }).click()
-  await page.getByRole('button', { name: 'サンプル教材「情報科学の基礎」を試す' }).click()
+  await page
+    .getByRole('button', { name: '情報科学の基礎のサンプルを試す' })
+    .click()
   await page.getByRole('button', { name: '追加して開く' }).click()
-  await page.getByRole('button', { name: '学習を始める' }).click()
+  await page.getByRole('button', { name: /2進数と情報の単位/ }).click()
   await page
     .getByRole('heading', { name: '2進数変換シミュレーター' })
     .scrollIntoViewIfNeeded()
@@ -68,10 +69,11 @@ test('バックアップを新規ブラウザに復元し、競合時は既存�
   baseURL,
 }, info) => {
   await importSample(page)
-  await page.getByRole('button', { name: '学習を始める' }).click()
+  await page.getByRole('button', { name: /2進数と情報の単位/ }).click()
   await openCheckpoint(page)
   await page.getByLabel('数値で回答').fill('10')
   await page.getByRole('button', { name: 'ホーム', exact: true }).click()
+  await page.getByRole('button', { name: 'マイページ', exact: true }).click()
   await page.getByRole('button', { name: 'バックアップ', exact: true }).click()
   const pending = page.waitForEvent('download')
   await page.getByRole('button', { name: 'バックアップを保存' }).click()
@@ -84,6 +86,7 @@ test('バックアップを新規ブラウザに復元し、競合時は既存�
   try {
     const fresh = await clean.newPage()
     await fresh.goto('/')
+    await fresh.getByRole('button', { name: 'マイページ', exact: true }).click()
     await fresh
       .getByRole('button', { name: 'バックアップ', exact: true })
       .click()
@@ -94,9 +97,8 @@ test('バックアップを新規ブラウザに復元し、競合時は既存�
     await fresh.getByRole('button', { name: '復元する' }).click()
     await expect(fresh.getByRole('status')).toHaveText('0 件を復元しました。')
     await fresh.getByRole('button', { name: '閉じる' }).click()
-    await fresh.getByRole('button', { name: /情報科学の基礎.*ステージ攻略/ }).click()
-    await fresh.getByRole('button', { name: '学習を続ける' }).click()
-    await openCheckpoint(fresh)
+    await fresh.getByRole('button', { name: 'ホーム', exact: true }).click()
+    await fresh.getByRole('button', { name: '学習を再開' }).click()
     await expect(fresh.getByLabel('数値で回答')).toHaveValue('10')
   } finally {
     await clean.close()
