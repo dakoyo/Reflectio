@@ -1,0 +1,1 @@
+{"feedback":"immediate","questions":[{"id":"count-five","stageId":"count","type":"numeric","prompt":"5ビットで表せるパターンは何通りですか？","answer":32,"tolerance":0,"explanation":"4ビットの16通りを2倍すると32通りです。"}]}

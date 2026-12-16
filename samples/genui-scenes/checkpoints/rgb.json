@@ -1,0 +1,15 @@
+{
+  "feedback": "immediate",
+  "passingScorePercent": 0,
+  "questions": [
+    {
+      "id": "rgb-check",
+      "stageId": "rgb",
+      "type": "numeric",
+      "prompt": "赤と緑が255のとき、白を作るには青をいくつにしますか？",
+      "answer": 255,
+      "tolerance": 0,
+      "explanation": "白は赤・緑・青がすべて最大のときにできます。"
+    }
+  ]
+}

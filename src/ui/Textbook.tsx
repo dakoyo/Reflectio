@@ -21,6 +21,7 @@ import {
 } from '../storage/db'
 import type { Progress } from '../storage/models'
 import { ComponentFrame } from '../genui/Frame'
+import { sourcePath, type LinkSource } from '../rpf/links'
 import { go, run } from './common'
 import { Markdown } from './Markdown'
 import { rememberLearning } from './learning-location'
@@ -217,6 +218,14 @@ function ReaderBody({
     }
   }, [book.id, book.generation, stage.id])
   const c = book.checkpoints[stage.checkpoint]
+  const lessonBlocks = blocks(book.pages[stage.content], stage.content)
+  const sources = new Map<string, LinkSource>()
+  lessonBlocks.forEach((block, instance) => {
+    if (block.kind !== 'component') return
+    const spec = book.components[block.src]
+    if (spec.type === 'formula' || spec.type === 'stepper')
+      sources.set(block.src, { src: block.src, instance, spec })
+  })
   return (
     <article className="reader">
       <button className="back" onClick={() => go(book.id)}>
@@ -230,22 +239,26 @@ function ReaderBody({
           {stage.estimatedMinutes}分
         </p>
       )}
-      {blocks(book.pages[stage.content], stage.content).map((b, i) =>
-        b.kind === 'markdown' ? (
-          <Markdown key={i} text={b.text} images={book.images} />
-        ) : (
+      {lessonBlocks.map((b, i) => {
+        if (b.kind === 'markdown')
+          return <Markdown key={i} text={b.text} images={book.images} />
+        const spec = book.components[b.src]
+        const source = sourcePath(spec)
+        return (
           <ComponentFrame
-            key={i}
+            key={book.generation + "/" + stage.id + "/" + i}
+            generation={book.generation}
             packageId={book.id}
             stageId={stage.id}
             src={b.src}
             title={b.title}
             accent={book.manifest.accentColor}
-            spec={book.components[b.src]}
+            spec={spec}
+            linkedSource={source ? sources.get(source) : undefined}
             instance={i}
           />
-        ),
-      )}
+        )
+      })}
       <section className="checkpoint">
         <h2 className="sr-only">{c.feedback ? '確認問題' : '章末問題'}</h2>
         <p>

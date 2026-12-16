@@ -1,6 +1,5 @@
 import { db, cleared } from '../storage/db'
 import { stages } from '../rpf/read'
-import { bundled } from './bundled-book'
 
 const locationKey = 'reflectio:last-learning-location'
 
@@ -47,6 +46,7 @@ export async function homeLearning() {
     db.progress.toArray(),
     db.sessions.toArray(),
   ])
+  if (!books.length) return null
   const saved = recentLocation()
   const recentReads = progress
     .filter((record) => {
@@ -84,15 +84,14 @@ export async function homeLearning() {
     (a, b) => b.at - a.at,
   )[0]
   const book = books.find((item) => item.id === latest?.packageId) ?? books[0]
-  const manifest = book?.manifest ?? bundled
-  const all = manifest.worlds.flatMap((world) => world.stages)
+  const { manifest } = book
+  const all = stages(book)
   const record = new Map(
     progress
       .filter((item) => item.packageId === manifest.id)
       .map((item) => [item.stageId, item]),
   )
-  const isDone = (id: string) =>
-    book ? cleared(book, id, record.get(id)) : false
+  const isDone = (id: string) => cleared(book, id, record.get(id))
   const completed = all.filter((stage) => isDone(stage.id)).length
   const selected = all.find((stage) => stage.id === latest?.stageId)
   const activeCheckpoint =

@@ -1,14 +1,23 @@
+import { SceneView } from './SceneView'
 import { uuid } from '../domain/uuid'
 import { BitBoard } from './BitBoard'
+import { MultiBitBoard } from './MultiBitBoard'
+import { FormulaLab } from './FormulaLab'
+import { StepperView } from './StepperView'
+import { LogicLab } from './LogicLab'
+import { DiagramView } from './DiagramView'
+import type { LinkSource } from '../rpf/links'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import type { ComponentSpec } from '../rpf/schema'
+import type { ComponentSpec, RadixSpec } from '../rpf/schema'
 import { db } from '../storage/db'
 import { acceptMessage, rateGate } from './bridge'
 import template from './frame.html?raw'
 import { SlidersHorizontal } from 'lucide-react'
 
+import { ReactLab } from './ReactLab'
 interface Props {
+  generation: string
   packageId: string
   stageId: string
   src: string
@@ -16,10 +25,12 @@ interface Props {
   spec: ComponentSpec
   title: string
   accent: string
+  linkedSource?: LinkSource
 }
+type RadixProps = Omit<Props, 'spec'> & { spec: RadixSpec }
 // Only validated numbers, a hex color and a host-generated UUID enter this static document.
 function documentFor(
-  spec: ComponentSpec,
+  spec: RadixSpec,
   token: string,
   value: number,
   accent: string,
@@ -34,7 +45,7 @@ function documentFor(
       /^#[0-9a-f]{6}$/i.test(accent) ? accent : '#396447',
     )
 }
-function ActiveFrame(props: Props & { initial: number }) {
+function ActiveFrame(props: RadixProps & { initial: number }) {
   const { packageId, stageId, src, instance, spec, title, initial } = props
   const ref = useRef<HTMLIFrameElement>(null)
   const [token] = useState(() => uuid()),
@@ -96,18 +107,36 @@ function ActiveFrame(props: Props & { initial: number }) {
   )
 }
 export function ComponentFrame(props: Props) {
-  if (props.spec.presentation === 'bits') {
-    return (
-      <BitBoard
-        {...props}
-        initial={props.spec.initial}
-        description={props.spec.description}
-      />
-    )
+  switch (props.spec.type) {
+    case 'react':
+      return <ReactLab {...props} sourceFile={props.src} src={props.src.length<200?props.src.replace(/\.tsx$/,'.json'):props.src} spec={props.spec} />
+    case 'radix':
+      if (props.spec.presentation === 'bits') {
+        return (
+          <BitBoard
+            {...props}
+            initial={props.spec.initial}
+            description={props.spec.description}
+          />
+        )
+      }
+      return <RadixFrame {...props} spec={props.spec} />
+    case 'bits':
+      return <MultiBitBoard {...props} spec={props.spec} />
+    case 'formula':
+      return <FormulaLab {...props} spec={props.spec} />
+    case 'stepper':
+      return <StepperView {...props} spec={props.spec} />
+    case 'logic':
+      return <LogicLab {...props} spec={props.spec} />
+    case 'scene3d':
+    case 'scene':
+      return <SceneView {...props} spec={props.spec} />
+    case 'diagram':
+      return <DiagramView {...props} spec={props.spec} />
   }
-  return <RadixFrame {...props} />
 }
-function RadixFrame(props: Props) {
+function RadixFrame(props: RadixProps) {
   const box = useRef<HTMLElement>(null),
     [visible, setVisible] = useState(false)
   const state = useLiveQuery(

@@ -1,0 +1,39 @@
+{
+  "type": "formula",
+  "description": "各色の強さを0〜255で調整します。",
+  "controls": [
+    {
+      "kind": "slider",
+      "id": "r",
+      "label": "赤",
+      "min": 0,
+      "max": 255,
+      "step": 1,
+      "initial": 255
+    },
+    {
+      "kind": "slider",
+      "id": "g",
+      "label": "緑",
+      "min": 0,
+      "max": 255,
+      "step": 1,
+      "initial": 255
+    },
+    {
+      "kind": "slider",
+      "id": "b",
+      "label": "青",
+      "min": 0,
+      "max": 255,
+      "step": 1,
+      "initial": 0
+    }
+  ],
+  "metrics": [
+    {
+      "label": "最大と最小の差",
+      "expr": "max(r,g,b)-min(r,g,b)"
+    }
+  ]
+}

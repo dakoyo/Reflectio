@@ -1,9 +1,14 @@
+import { RepairAction } from './RepairAction'
+import { diagnose, type Diagnostic } from '../rpf/diagnostic'
 import { useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import {
   ArrowRight,
+  Check,
+  Copy,
   Download,
   Ellipsis,
+  FileText,
   FolderOpen,
   Layers3,
   Plus,
@@ -21,9 +26,27 @@ import { inspectFile } from '../rpf/import'
 import { Dialog, download, go, run } from './common'
 import { asBlob } from '../rpf/binary'
 import { BookCover } from './BookCover'
-import { bundled, openBundledBook } from './bundled-book'
+import { buildCoursePrompt } from '../rpf/prompt'
 import sample from '../../samples/information/manifest.json'
 import sampleCover from '../../samples/information/cover.png'
+
+const sampleDismissedKey = 'reflectio-sample-dismissed'
+
+function isSampleDismissed() {
+  try {
+    return localStorage.getItem(sampleDismissedKey) === '1'
+  } catch {
+    return false
+  }
+}
+
+function dismissSample() {
+  try {
+    localStorage.setItem(sampleDismissedKey, '1')
+  } catch {
+    // ignore storage quota / private mode errors
+  }
+}
 
 export function Library() {
   const books = useLiveQuery(
@@ -39,17 +62,22 @@ export function Library() {
       file: Blob
       old?: StoredBook
     } | null>(null),
-    [error, setError] = useState('')
+    [error, setError] = useState<Diagnostic|null>(null)
   const [manage, setManage] = useState<StoredBook | null>(null),
-    [remove, setRemove] = useState(false)
+    [remove, setRemove] = useState(false),
+    [sampleDismissed, setSampleDismissed] = useState(isSampleDismissed)
+  const [addMode, setAddMode] = useState<null | 'menu' | 'prompt'>(null),
+    [topic, setTopic] = useState(''),
+    [instructions, setInstructions] = useState(''),
+    [copied, setCopied] = useState(false)
   const inspect = async (file: Blob) => {
     setBusy(true)
-    setError('')
+    setError(null)
     try {
       const book = await inspectFile(file)
       setPreview({ book, file, old: await db.books.get(book.manifest.id) })
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
+      setError(diagnose(e))
     } finally {
       setBusy(false)
     }
@@ -87,7 +115,10 @@ export function Library() {
         <button
           className="primary"
           disabled={busy}
-          onClick={() => input.current?.click()}
+          onClick={() => {
+            setCopied(false)
+            setAddMode('menu')
+          }}
         >
           <Plus size={18} aria-hidden="true" />
           教材を追加
@@ -108,29 +139,6 @@ export function Library() {
       {busy && <p role="status">教材を読み込んでいます…</p>}
       {books && (
         <ul className="shelf-grid" aria-label="教材">
-          {!books.some((book) => book.id === bundled.id) && (
-            <li>
-              <button
-                className="shelf-book"
-                aria-label={bundled.title}
-                disabled={busy}
-                onClick={() =>
-                  run(async () => {
-                    setBusy(true)
-                    try {
-                      await openBundledBook()
-                      go(bundled.id)
-                    } finally {
-                      setBusy(false)
-                    }
-                  })
-                }
-              >
-                <BookCover id={bundled.id} title={bundled.title} />
-              </button>
-              <div className="shelf-meta">未学習</div>
-            </li>
-          )}
           {books.map((book) => {
             const lessons = stages(book)
             const count = lessons.filter((stage) =>
@@ -179,7 +187,7 @@ export function Library() {
               </li>
             )
           })}
-          {!books.some((book) => book.id === sample.id) && (
+          {!sampleDismissed && !books.some((book) => book.id === sample.id) && (
             <li>
               <button
                 className="shelf-book"
@@ -198,6 +206,90 @@ export function Library() {
           )}
         </ul>
       )}
+      {addMode && (
+        <Dialog
+          title={addMode === 'prompt' ? 'プロンプトを作成' : '教材を追加'}
+          close={() => setAddMode(null)}
+        >
+          {addMode === 'menu' ? (
+            <div className="actions">
+              <button
+                onClick={() => {
+                  setCopied(false)
+                  setAddMode('prompt')
+                }}
+              >
+                <FileText size={18} aria-hidden="true" /> プロンプトを作成
+              </button>
+              <button
+                onClick={() => {
+                  setAddMode(null)
+                  input.current?.click()
+                }}
+              >
+                <FolderOpen size={18} aria-hidden="true" /> ZIPをアップロード
+              </button>
+            </div>
+          ) : (
+            <form
+              className="prompt-form"
+              onSubmit={(event) => {
+                event.preventDefault()
+                if (!topic.trim()) return
+                run(async () => {
+                  await navigator.clipboard.writeText(
+                    buildCoursePrompt({ topic, instructions }),
+                  )
+                  setCopied(true)
+                })
+              }}
+            >
+              <label className="prompt-field">
+                <span>教材の内容</span>
+                <input
+                  type="text"
+                  value={topic}
+                  onChange={(event) => {
+                    setTopic(event.target.value)
+                    setCopied(false)
+                  }}
+                  placeholder="例: 2の補数と負の数の表現"
+                  required
+                />
+              </label>
+              <label className="prompt-field">
+                <span>追加の指示（任意）</span>
+                <textarea
+                  rows={3}
+                  value={instructions}
+                  onChange={(event) => {
+                    setInstructions(event.target.value)
+                    setCopied(false)
+                  }}
+                  placeholder="例: 初心者向けに具体例を多く"
+                />
+              </label>
+              <div className="prompt-actions">
+                <button type="button" onClick={() => setAddMode('menu')}>
+                  戻る
+                </button>
+                <button
+                  type="submit"
+                  className="primary"
+                  disabled={!topic.trim()}
+                >
+                  {copied ? (
+                    <Check size={16} aria-hidden="true" />
+                  ) : (
+                    <Copy size={16} aria-hidden="true" />
+                  )}
+                  {copied ? 'コピーしました' : 'プロンプトをコピー'}
+                </button>
+              </div>
+            </form>
+          )}
+        </Dialog>
+      )}
       {preview && (
         <Dialog
           title={preview.old ? '教材の更新を確認' : '教材を追加'}
@@ -208,6 +300,9 @@ export function Library() {
             <strong>{preview.book.manifest.title}</strong>
           </div>
           <p>{preview.book.manifest.description}</p>
+          {Object.values(preview.book.components).some((c) => c.type === 'react') && (
+            <p>本文を開くと、教材のReact部品が隔離された枠内で自動実行されます。提供元を確認してから追加し、部品に個人情報を入力しないでください。</p>
+          )}
           <p>
             v{preview.book.manifest.version} · {stages(preview.book).length}{' '}
             ステージ · 演習 {preview.book.practice.length} 問 · 試験{' '}
@@ -252,13 +347,14 @@ export function Library() {
         </Dialog>
       )}
       {error && (
-        <Dialog title="インポートできません" close={() => setError('')}>
-          <pre role="alert">{error}</pre>
-          <button
-            onClick={() => run(() => navigator.clipboard.writeText(error))}
-          >
-            エラーをコピー
-          </button>
+        <Dialog title="読み込みエラー" close={() => setError(null)}>
+          <div className="repair">
+            <div role="alert">
+              <code>{error.location}</code>
+              <p>{error.reason}</p>
+            </div>
+            <RepairAction problem={error} />
+          </div>
         </Dialog>
       )}
       {manage && (
@@ -282,6 +378,10 @@ export function Library() {
                         )
                       await db.books.delete(manage.id)
                     })
+                    if (manage.id === sample.id) {
+                      dismissSample()
+                      setSampleDismissed(true)
+                    }
                     setManage(null)
                   })
                 }

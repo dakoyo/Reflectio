@@ -1,0 +1,22 @@
+{
+  "type": "stepper",
+  "description": "「次へ」で送り、各地点での経過時間を比べましょう。",
+  "valuesFrom": "components/speed.json",
+  "steps": [
+    {
+      "title": "送信を開始",
+      "explanation": "送信元が回線Aに最初のビットを送り出します。",
+      "variables": [{ "name": "経過時間", "value": "0.00 ms" }]
+    },
+    {
+      "title": "中継点に到着",
+      "explanation": "8,000ビットがそろい、回線Bへの送信が始まります。",
+      "variables": [{ "name": "経過時間", "expr": "8 / a", "unit": "ms", "decimals": 2, "changed": true }]
+    },
+    {
+      "title": "受信が完了",
+      "explanation": "回線Aと回線Bの送信時間を足した時点で、最後のビットが届きます。",
+      "variables": [{ "name": "経過時間", "expr": "8 / a + 8 / 10", "unit": "ms", "decimals": 2, "changed": true }]
+    }
+  ]
+}

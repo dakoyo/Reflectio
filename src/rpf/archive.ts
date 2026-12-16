@@ -1,3 +1,4 @@
+import { CourseError } from './diagnostic'
 import { Inflate } from 'fflate'
 
 export const limits = {
@@ -7,8 +8,13 @@ export const limits = {
   entries: 1024,
   ratio: 200,
 }
-export function invalid(code: string, location: string, reason: string): never {
-  throw new Error(`[${code}] ${location} — ${reason}`)
+export function invalid(
+  code: string,
+  location: string,
+  reason: string,
+  detail?: string,
+): never {
+  throw new CourseError({ code, location, reason, detail })
 }
 const crcTable = Uint32Array.from({ length: 256 }, (_, i) => {
   for (let n = 0; n < 8; n++) i = i & 1 ? 0xedb88320 ^ (i >>> 1) : i >>> 1

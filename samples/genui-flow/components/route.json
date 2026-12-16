@@ -1,0 +1,26 @@
+{
+  "type": "diagram",
+  "description": "経路全体の速度を制限する回線が、スライダーの値に連動して表示されます。",
+  "layout": "flow",
+  "nodes": [
+    {
+      "id": "link-a",
+      "label": "回線A",
+      "detail": "スライダーで速度を変えられます。回線Bより遅いときは、回線Aが経路全体の速度を決めます。"
+    },
+    {
+      "id": "link-b",
+      "label": "回線B",
+      "sublabel": "10 Mbit/s",
+      "detail": "速度は10 Mbit/sで固定です。回線Aの速度を10 Mbit/sより上げても、この回線を通る速度は変わりません。"
+    }
+  ],
+  "edges": [{ "from": "link-a", "to": "link-b" }],
+  "highlightFrom": {
+    "source": "components/throughput.json",
+    "rules": [
+      { "when": "a <= 10", "nodes": ["link-a"] },
+      { "when": "a >= 10", "nodes": ["link-b"] }
+    ]
+  }
+}

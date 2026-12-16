@@ -1,0 +1,15 @@
+{
+  "feedback": "immediate",
+  "passingScorePercent": 0,
+  "questions": [
+    {
+      "id": "cube-check",
+      "stageId": "cube",
+      "type": "numeric",
+      "prompt": "小立方体を3個ずつ縦・横・奥行きに並べたとき、外側に面が出ている小立方体は何個ですか？",
+      "answer": 26,
+      "tolerance": 0,
+      "explanation": "27個のうち、中心の1個だけがどの面にも出ないので、27 − 1 = 26個です。"
+    }
+  ]
+}

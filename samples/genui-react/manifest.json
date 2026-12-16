@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "genui-react",
+  "version": "1.2.0",
+  "title": "8ビットのしくみ",
+  "language": "ja",
+  "accentColor": "#2e694d",
+  "worlds": [
+    {
+      "id": "binary",
+      "title": "数の表し方",
+      "stages": [
+        {
+          "id": "weights",
+          "title": "桁の重みを調べよう",
+          "content": "textbook/binary.md",
+          "checkpoint": "checkpoints/binary.json"
+        },
+        {
+          "id": "count",
+          "title": "1ビット増やすと何通り？",
+          "content": "textbook/count.md",
+          "checkpoint": "checkpoints/count.json"
+        }
+      ]
+    }
+  ],
+  "exercises": [],
+  "exams": []
+}

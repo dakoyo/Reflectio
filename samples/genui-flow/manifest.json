@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "genui-flow",
+  "version": "1.1.0",
+  "title": "通信経路のボトルネック",
+  "language": "ja",
+  "accentColor": "#2e694d",
+  "worlds": [
+    {
+      "id": "network",
+      "title": "ネットワーク",
+      "stages": [
+        {
+          "id": "bottleneck",
+          "title": "どちらの回線が速度を決める？",
+          "estimatedMinutes": 5,
+          "content": "textbook/bottleneck.md",
+          "checkpoint": "checkpoints/bottleneck.json"
+        },
+        {
+          "id": "packet",
+          "title": "パケットが届くまで",
+          "estimatedMinutes": 4,
+          "content": "textbook/packet.md",
+          "checkpoint": "checkpoints/packet.json"
+        }
+      ]
+    }
+  ],
+  "exercises": [],
+  "exams": []
+}

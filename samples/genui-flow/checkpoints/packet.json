@@ -1,0 +1,28 @@
+{
+  "feedback": "immediate",
+  "passingScorePercent": 0,
+  "questions": [
+    {
+      "id": "packet-delay",
+      "stageId": "packet",
+      "type": "numeric",
+      "prompt": "回線Aが4 Mbit/s、回線Bが10 Mbit/sのとき、8,000ビットのパケット1個が届くまでに何ミリ秒かかりますか？ 中継点では全体を受け取ってから転送し、送信時間だけを考えます。",
+      "answer": 2.8,
+      "tolerance": 0.001,
+      "explanation": "1ミリ秒に送れるのは回線Aで4,000ビット、回線Bで10,000ビットです。8,000ビットの送信にはそれぞれ2ミリ秒と0.8ミリ秒かかり、合計は2.8ミリ秒です。"
+    },
+    {
+      "id": "packet-faster",
+      "stageId": "packet",
+      "type": "single-choice",
+      "prompt": "回線Bは10 Mbit/sのまま、回線Aを10から20 Mbit/sに変えます。中継点でパケット全体を受け取ってから転送するとき、最初の1個が届くまでの時間はどうなりますか？",
+      "options": [
+        { "id": "same", "label": "変わらない" },
+        { "id": "half", "label": "半分になる" },
+        { "id": "shorter", "label": "短くなるが、半分にはならない" }
+      ],
+      "answer": "shorter",
+      "explanation": "回線Aの送信時間は半分になりますが、回線Bの送信時間は変わりません。8,000ビットの例では合計が1.6ミリ秒から1.2ミリ秒になります。"
+    }
+  ]
+}

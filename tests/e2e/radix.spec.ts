@@ -5,6 +5,10 @@ test('基数変換を中断し、オフラインで再開して結果を保存�
   context,
 }, info) => {
   await page.goto('/')
+  await page.getByRole('button', { name: '本棚を開く' }).click()
+  await page.getByLabel('教材ZIPを選択').setInputFiles('public/fe.zip')
+  await page.getByRole('button', { name: '追加して開く' }).click()
+  await page.getByRole('button', { name: 'ホーム', exact: true }).click()
   await page.getByRole('button', { name: '学習を始める' }).click()
   await expect(
     page.getByRole('heading', { name: '基数変換', exact: true }),

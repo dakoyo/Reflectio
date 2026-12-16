@@ -1,16 +1,14 @@
-import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { ArrowRight, Check, Clock3, Flame } from 'lucide-react'
 import { db } from '../storage/db'
 import { dayKey, studyStreak } from '../domain/learning'
 import { useToday } from './useToday'
-import { go, run } from './common'
+import { go } from './common'
 import { BookCover } from './BookCover'
-import { openBundledBook } from './bundled-book'
+import { appSection } from './AppShell'
 import { homeLearning } from './learning-location'
 
 export function Home() {
-  const [opening, setOpening] = useState(false)
   const learning = useLiveQuery(homeLearning, [])
   const today = useToday()
   const activity = useLiveQuery(async () => {
@@ -37,6 +35,15 @@ export function Home() {
         </p>
         <h1>ホーム</h1>
       </header>
+      {learning === null && (
+        <div className="empty">
+          <p>本棚に教材を追加すると、ここから学習を始められます。</p>
+          <button className="primary" onClick={() => go(appSection, 'books')}>
+            本棚を開く
+            <ArrowRight size={18} aria-hidden="true" />
+          </button>
+        </div>
+      )}
       {learning && (
         <section className="continue-section" aria-labelledby="continue-title">
           <div className="continue-copy">
@@ -48,22 +55,8 @@ export function Home() {
                 {learning.minutes}分
               </p>
             )}
-            <button
-              className="primary"
-              disabled={opening}
-              onClick={() =>
-                run(async () => {
-                  setOpening(true)
-                  try {
-                    if (!learning.book) await openBundledBook()
-                    go(...learning.path)
-                  } finally {
-                    setOpening(false)
-                  }
-                })
-              }
-            >
-              {opening ? '教材を開いています…' : learning.label}
+            <button className="primary" onClick={() => go(...learning.path)}>
+              {learning.label}
               <ArrowRight size={18} aria-hidden="true" />
             </button>
             <div className="continue-progress">

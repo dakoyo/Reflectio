@@ -1,0 +1,15 @@
+{
+  "feedback": "immediate",
+  "passingScorePercent": 0,
+  "questions": [
+    {
+      "id": "angle-check",
+      "stageId": "angle",
+      "type": "numeric",
+      "prompt": "角度が90度のとき、縦の座標 sin はいくつですか？",
+      "answer": 1,
+      "tolerance": 0,
+      "explanation": "円の一番上の点なので、座標は (0, 1) です。"
+    }
+  ]
+}

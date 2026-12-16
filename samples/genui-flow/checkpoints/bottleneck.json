@@ -1,0 +1,23 @@
+{
+  "feedback": "immediate",
+  "passingScorePercent": 0,
+  "questions": [
+    {
+      "id": "route-rate",
+      "stageId": "bottleneck",
+      "type": "numeric",
+      "prompt": "回線Aが14 Mbit/s、回線Bが10 Mbit/sのとき、経路全体の速度は何 Mbit/s ですか？",
+      "answer": 10,
+      "tolerance": 0,
+      "explanation": "データは2本の回線の両方を通ります。遅い方の回線Bに制限されるので、10 Mbit/sです。"
+    },
+    {
+      "id": "route-tie",
+      "stageId": "bottleneck",
+      "type": "true-false",
+      "prompt": "両方の回線が10 Mbit/sのとき、回線Aだけを速くすれば経路全体の速度が上がります。",
+      "answer": false,
+      "explanation": "回線Bが10 Mbit/sのままなので、経路全体の速度を上げるには、両方の回線を速くする必要があります。"
+    }
+  ]
+}

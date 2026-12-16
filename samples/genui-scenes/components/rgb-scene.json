@@ -1,0 +1,135 @@
+{
+  "type": "scene",
+  "description": "3色が同じ強さなら無彩色です。すべて0なら黒、すべて255なら白になります。",
+  "valuesFrom": "components/rgb.json",
+  "layers": [
+    {
+      "kind": "rect",
+      "x": 19,
+      "y": 20,
+      "color": "soft",
+      "width": 24,
+      "height": 104,
+      "corner": 5
+    },
+    {
+      "kind": "rect",
+      "x": 19,
+      "y": "124-104*r/255",
+      "color": "#df4641",
+      "width": 24,
+      "height": "104*r/255",
+      "corner": 5
+    },
+    {
+      "kind": "text",
+      "x": 31,
+      "y": 146,
+      "color": "ink",
+      "text": "R",
+      "size": 12,
+      "value": "r"
+    },
+    {
+      "kind": "rect",
+      "x": 64,
+      "y": 20,
+      "color": "soft",
+      "width": 24,
+      "height": 104,
+      "corner": 5
+    },
+    {
+      "kind": "rect",
+      "x": 64,
+      "y": "124-104*g/255",
+      "color": "#20985a",
+      "width": 24,
+      "height": "104*g/255",
+      "corner": 5
+    },
+    {
+      "kind": "text",
+      "x": 76,
+      "y": 146,
+      "color": "ink",
+      "text": "G",
+      "size": 12,
+      "value": "g"
+    },
+    {
+      "kind": "rect",
+      "x": 109,
+      "y": 20,
+      "color": "soft",
+      "width": 24,
+      "height": 104,
+      "corner": 5
+    },
+    {
+      "kind": "rect",
+      "x": 109,
+      "y": "124-104*b/255",
+      "color": "#3378dc",
+      "width": 24,
+      "height": "104*b/255",
+      "corner": 5
+    },
+    {
+      "kind": "text",
+      "x": 121,
+      "y": 146,
+      "color": "ink",
+      "text": "B",
+      "size": 12,
+      "value": "b"
+    },
+    {
+      "kind": "line",
+      "x": 156,
+      "y": 72,
+      "color": "muted",
+      "toX": 179,
+      "toY": 72,
+      "arrow": true
+    },
+    {
+      "kind": "rect",
+      "x": 190,
+      "y": 19,
+      "color": "muted",
+      "width": 116,
+      "height": 106,
+      "corner": 10
+    },
+    {
+      "kind": "rect",
+      "x": 191,
+      "y": 20,
+      "color": [
+        "r",
+        "g",
+        "b"
+      ],
+      "width": 114,
+      "height": 104,
+      "corner": 9
+    },
+    {
+      "kind": "text",
+      "x": 248,
+      "y": 146,
+      "color": "ink",
+      "text": "合成色",
+      "when": "r != g || g != b"
+    },
+    {
+      "kind": "text",
+      "x": 248,
+      "y": 146,
+      "color": "ink",
+      "text": "無彩色",
+      "when": "r == g && g == b"
+    }
+  ]
+}

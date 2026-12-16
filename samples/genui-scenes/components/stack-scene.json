@@ -1,0 +1,120 @@
+{
+  "type": "scene",
+  "description": "矢印は次に取り出せる値を指します。最後に入れた値が最初に出てくる仕組みをLIFOと呼びます。",
+  "valuesFrom": "components/stack.json",
+  "layers": [
+    {
+      "kind": "line",
+      "x": 96,
+      "y": 21,
+      "color": "muted",
+      "toX": 96,
+      "toY": 167
+    },
+    {
+      "kind": "line",
+      "x": 96,
+      "y": 167,
+      "color": "muted",
+      "toX": 224,
+      "toY": 167
+    },
+    {
+      "kind": "line",
+      "x": 224,
+      "y": 167,
+      "color": "muted",
+      "toX": 224,
+      "toY": 21
+    },
+    {
+      "kind": "rect",
+      "x": 104,
+      "y": 121,
+      "color": "accent",
+      "width": 112,
+      "height": 40,
+      "corner": 6,
+      "when": "step >= 1"
+    },
+    {
+      "kind": "text",
+      "x": 160,
+      "y": 141,
+      "color": "on-accent",
+      "text": "3",
+      "when": "step >= 1",
+      "size": 19
+    },
+    {
+      "kind": "rect",
+      "x": 104,
+      "y": 75,
+      "color": "accent",
+      "width": 112,
+      "height": 40,
+      "corner": 6,
+      "when": "step >= 2 && step <= 4"
+    },
+    {
+      "kind": "text",
+      "x": 160,
+      "y": 95,
+      "color": "on-accent",
+      "text": "7",
+      "when": "step >= 2 && step <= 4",
+      "size": 19
+    },
+    {
+      "kind": "rect",
+      "x": 104,
+      "y": 29,
+      "color": "accent",
+      "width": 112,
+      "height": 40,
+      "corner": 6,
+      "when": "step == 3"
+    },
+    {
+      "kind": "text",
+      "x": 160,
+      "y": 49,
+      "color": "on-accent",
+      "text": "5",
+      "when": "step == 3",
+      "size": 19
+    },
+    {
+      "kind": "text",
+      "x": 40,
+      "y": "141-46*(2-abs(step-3))",
+      "color": "ink",
+      "text": "先頭"
+    },
+    {
+      "kind": "line",
+      "x": 64,
+      "y": "141-46*(2-abs(step-3))",
+      "color": "accent",
+      "toX": 88,
+      "toY": "141-46*(2-abs(step-3))",
+      "arrow": true
+    },
+    {
+      "kind": "text",
+      "x": 271,
+      "y": 49,
+      "color": "ink",
+      "text": "取出 5",
+      "when": "step == 4"
+    },
+    {
+      "kind": "text",
+      "x": 271,
+      "y": 95,
+      "color": "ink",
+      "text": "取出 7",
+      "when": "step == 5"
+    }
+  ]
+}

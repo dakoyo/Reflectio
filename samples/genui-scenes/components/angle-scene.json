@@ -1,0 +1,93 @@
+{
+  "type": "scene",
+  "description": "横の座標が cos、縦の座標が sin です。左半分では cos が、下半分では sin が負になります。",
+  "valuesFrom": "components/angle.json",
+  "layers": [
+    {
+      "kind": "circle",
+      "x": 94,
+      "y": 90,
+      "color": "soft",
+      "radius": 66
+    },
+    {
+      "kind": "line",
+      "x": 14,
+      "y": 90,
+      "color": "muted",
+      "toX": 174,
+      "toY": 90,
+      "arrow": true
+    },
+    {
+      "kind": "line",
+      "x": 94,
+      "y": 168,
+      "color": "muted",
+      "toX": 94,
+      "toY": 12,
+      "arrow": true
+    },
+    {
+      "kind": "line",
+      "x": "94+66*cos(a*PI/180)",
+      "y": 90,
+      "color": "#ce8531",
+      "toX": "94+66*cos(a*PI/180)",
+      "toY": "90-66*sin(a*PI/180)",
+      "stroke": 3
+    },
+    {
+      "kind": "line",
+      "x": 94,
+      "y": 90,
+      "color": "#448ed2",
+      "toX": "94+66*cos(a*PI/180)",
+      "toY": 90,
+      "stroke": 3
+    },
+    {
+      "kind": "line",
+      "x": 94,
+      "y": 90,
+      "color": "accent",
+      "toX": "94+66*cos(a*PI/180)",
+      "toY": "90-66*sin(a*PI/180)",
+      "arrow": true,
+      "stroke": 3
+    },
+    {
+      "kind": "circle",
+      "x": "94+66*cos(a*PI/180)",
+      "y": "90-66*sin(a*PI/180)",
+      "color": "accent",
+      "radius": 5
+    },
+    {
+      "kind": "text",
+      "x": 248,
+      "y": 48,
+      "color": "ink",
+      "text": "角度",
+      "value": "a"
+    },
+    {
+      "kind": "text",
+      "x": 248,
+      "y": 89,
+      "color": "ink",
+      "text": "cos",
+      "value": "cos(a*PI/180)",
+      "decimals": 2
+    },
+    {
+      "kind": "text",
+      "x": 248,
+      "y": 122,
+      "color": "ink",
+      "text": "sin",
+      "value": "sin(a*PI/180)",
+      "decimals": 2
+    }
+  ]
+}

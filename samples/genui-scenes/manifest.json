@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "id": "genui-scenes",
+  "version": "1.2.0",
+  "title": "図で動かす情報と数学",
+  "language": "ja",
+  "accentColor": "#2e694d",
+  "worlds": [
+    {
+      "id": "visual",
+      "title": "図で考える",
+      "stages": [
+        {
+          "id": "rgb",
+          "title": "光の三原色",
+          "estimatedMinutes": 3,
+          "content": "textbook/rgb.md",
+          "checkpoint": "checkpoints/rgb.json"
+        },
+        {
+          "id": "angle",
+          "title": "単位円と三角比",
+          "estimatedMinutes": 3,
+          "content": "textbook/angle.md",
+          "checkpoint": "checkpoints/angle.json"
+        },
+        {
+          "id": "stack",
+          "title": "スタックと後入れ先出し",
+          "estimatedMinutes": 3,
+          "content": "textbook/stack.md",
+          "checkpoint": "checkpoints/stack.json"
+        },
+        {
+          "id": "curve",
+          "title": "ベジェ曲線",
+          "estimatedMinutes": 3,
+          "content": "textbook/curve.md",
+          "checkpoint": "checkpoints/curve.json"
+        },
+        {
+          "id": "cube",
+          "title": "立方体の中身",
+          "estimatedMinutes": 3,
+          "content": "textbook/cube.md",
+          "checkpoint": "checkpoints/cube.json"
+        },
+        {
+          "id": "cpu-cycle",
+          "title": "CPUの命令サイクル",
+          "estimatedMinutes": 4,
+          "content": "textbook/cpu-cycle.md",
+          "checkpoint": "checkpoints/cpu-cycle.json"
+        }
+      ]
+    }
+  ],
+  "exercises": [],
+  "exams": []
+}

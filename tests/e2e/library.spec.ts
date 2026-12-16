@@ -74,3 +74,88 @@ test('読書位置・部品の値を復元し、互換更新後も学習を続�
     ),
   ).toBe(true)
 })
+
+test('教材を追加モーダルからプロンプトを作成してコピーできる', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    let copiedText = ''
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: async (text: string) => {
+          copiedText = text
+          ;(window as unknown as { __copiedPrompt?: string }).__copiedPrompt =
+            copiedText
+        },
+      },
+    })
+  })
+  await page.goto('/')
+  await page.getByRole('button', { name: '本棚', exact: true }).click()
+  await page.getByRole('button', { name: '教材を追加' }).click()
+
+  const menuDialog = page.getByRole('dialog', { name: '教材を追加' })
+  await expect(menuDialog).toBeVisible()
+  await expect(
+    menuDialog.getByRole('button', { name: 'プロンプトを作成' }),
+  ).toBeVisible()
+  await expect(
+    menuDialog.getByRole('button', { name: 'ZIPをアップロード' }),
+  ).toBeVisible()
+
+  await menuDialog.getByRole('button', { name: 'プロンプトを作成' }).click()
+  const promptDialog = page.getByRole('dialog', { name: 'プロンプトを作成' })
+  await expect(promptDialog).toBeVisible()
+
+  await promptDialog.getByLabel('教材の内容').fill('2の補数と負の数の表現')
+  await promptDialog
+    .getByLabel('追加の指示（任意）')
+    .fill('初心者向けに具体例を多く')
+  await promptDialog
+    .getByRole('button', { name: 'プロンプトをコピー' })
+    .click()
+
+  await expect(
+    promptDialog.getByRole('button', { name: 'コピーしました' }),
+  ).toBeVisible()
+  const copied = await page.evaluate(
+    () => (window as unknown as { __copiedPrompt?: string }).__copiedPrompt,
+  )
+  expect(copied).toContain('2の補数と負の数の表現')
+  expect(copied).toContain('初心者向けに具体例を多く')
+  expect(copied).toContain('manifest.json')
+})
+
+test('サンプル教材を削除すると本棚から消え、再表示されない', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: '本棚', exact: true }).click()
+  await expect(
+    page.getByRole('button', { name: '基本情報技術者', exact: true }),
+  ).toHaveCount(0)
+  await page
+    .getByRole('button', { name: '情報科学の基礎のサンプルを試す' })
+    .click()
+  await page.getByRole('button', { name: '追加して開く' }).click()
+  await page.getByRole('button', { name: '本棚', exact: true }).click()
+  await page.getByRole('button', { name: '情報科学の基礎の管理' }).click()
+  await page.getByRole('button', { name: '教材を削除' }).click()
+  await page.getByRole('button', { name: '教材を削除する' }).click()
+
+  await expect(
+    page.getByRole('button', { name: '情報科学の基礎', exact: true }),
+  ).toHaveCount(0)
+  await expect(
+    page.getByRole('button', { name: '情報科学の基礎のサンプルを試す' }),
+  ).toHaveCount(0)
+
+  await page.reload()
+  await expect(
+    page.getByRole('button', { name: '情報科学の基礎のサンプルを試す' }),
+  ).toHaveCount(0)
+  await page.getByRole('button', { name: 'ホーム', exact: true }).click()
+  await expect(page.getByRole('button', { name: '本棚を開く' })).toBeVisible()
+  await expect(page.getByText('基数変換')).toHaveCount(0)
+})

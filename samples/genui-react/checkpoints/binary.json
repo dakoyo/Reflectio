@@ -1,0 +1,1 @@
+{"feedback":"immediate","questions":[{"id":"sum","stageId":"weights","type":"numeric","prompt":"00001100 を10進数で表すといくつですか？","answer":12,"tolerance":0,"explanation":"8 と 4 の桁が 1 なので、8 + 4 = 12 です。"}]}

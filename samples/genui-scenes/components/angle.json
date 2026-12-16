@@ -1,0 +1,23 @@
+{
+  "type": "formula",
+  "description": "90度ずつ動かし、座標の符号を比べましょう。",
+  "controls": [
+    {
+      "kind": "slider",
+      "id": "a",
+      "label": "回転角",
+      "min": 0,
+      "max": 360,
+      "step": 5,
+      "initial": 45,
+      "unit": "度"
+    }
+  ],
+  "metrics": [
+    {
+      "label": "弧の長さ",
+      "expr": "a*PI/180",
+      "decimals": 2
+    }
+  ]
+}

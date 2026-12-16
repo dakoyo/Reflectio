@@ -1,0 +1,15 @@
+{
+  "feedback": "immediate",
+  "passingScorePercent": 0,
+  "questions": [
+    {
+      "id": "stack-check",
+      "stageId": "stack",
+      "type": "numeric",
+      "prompt": "空のスタックに2、8、6の順で積み、2回取り出します。2回目に取り出す値はいくつですか？",
+      "answer": 8,
+      "tolerance": 0,
+      "explanation": "一番上の6を取り出すと、その下にある8が次の先頭になります。"
+    }
+  ]
+}

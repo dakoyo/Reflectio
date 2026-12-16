@@ -1,0 +1,20 @@
+{
+  "type": "formula",
+  "description": "回線Bは10 Mbit/sで固定です。回線Aの速度を変えてみましょう。",
+  "controls": [
+    {
+      "kind": "slider",
+      "id": "a",
+      "label": "回線Aの速度",
+      "min": 4,
+      "max": 20,
+      "step": 2,
+      "initial": 8,
+      "unit": "Mbit/s"
+    }
+  ],
+  "metrics": [
+    { "label": "回線Aの送信時間", "expr": "8 / a", "unit": "ms", "decimals": 2 },
+    { "label": "回線Bの送信時間", "expr": "8 / 10", "unit": "ms", "decimals": 2 }
+  ]
+}

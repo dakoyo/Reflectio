@@ -70,6 +70,13 @@ export const componentStateSchema = z.strictObject({
   src: z.string().max(200),
   instance: z.int().nonnegative().max(65536),
   value: z.int().min(0).max(65535),
+  state: z
+    .record(
+      z.string().max(64),
+      z.union([z.number().finite(), z.boolean(), z.string().max(120)]),
+    )
+    .refine((record) => Object.keys(record).length <= 32)
+    .optional(),
 })
 export type Progress = z.infer<typeof progressSchema>
 export type Session = z.infer<typeof sessionSchema>

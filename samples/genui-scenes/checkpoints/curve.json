@@ -1,0 +1,15 @@
+{
+  "feedback": "immediate",
+  "passingScorePercent": 0,
+  "questions": [
+    {
+      "id": "curve-check",
+      "stageId": "curve",
+      "type": "numeric",
+      "prompt": "2次ベジェ曲線の始点と終点を除くと、制御点はいくつありますか？",
+      "answer": 1,
+      "tolerance": 0,
+      "explanation": "両端の2点に制御点1個を加えた3点で形が決まります。"
+    }
+  ]
+}

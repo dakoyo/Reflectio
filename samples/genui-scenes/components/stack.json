@@ -1,0 +1,26 @@
+{
+  "type": "stepper",
+  "description": "「次へ」で1回ずつ操作します。",
+  "steps": [
+    {
+      "title": "PUSH 3",
+      "explanation": "空のスタックに3を積みます。"
+    },
+    {
+      "title": "PUSH 7",
+      "explanation": "3の上に7を積みます。"
+    },
+    {
+      "title": "PUSH 5",
+      "explanation": "5が一番上に来ます。"
+    },
+    {
+      "title": "POP",
+      "explanation": "最後に積んだ5を取り出します。"
+    },
+    {
+      "title": "POP",
+      "explanation": "次に7を取り出すと、3だけが残ります。"
+    }
+  ]
+}

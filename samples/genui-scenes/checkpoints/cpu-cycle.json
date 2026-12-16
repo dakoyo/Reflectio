@@ -1,0 +1,28 @@
+{
+  "feedback": "immediate",
+  "passingScorePercent": 0,
+  "questions": [
+    {
+      "id": "cpu-cycle-decode",
+      "stageId": "cpu-cycle",
+      "type": "single-choice",
+      "prompt": "読み出した命令が加算を指示していると判断するのはどの部品ですか？",
+      "options": [
+        {
+          "id": "memory",
+          "label": "主記憶"
+        },
+        {
+          "id": "control",
+          "label": "制御装置"
+        },
+        {
+          "id": "alu",
+          "label": "演算装置"
+        }
+      ],
+      "answer": "control",
+      "explanation": "制御装置が命令をデコードし、演算装置に加算を指示します。"
+    }
+  ]
+}

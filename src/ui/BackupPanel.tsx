@@ -60,15 +60,7 @@ export function BackupPanel({ close }: { close: () => void }) {
           setPreview(null)
           if (f)
             void work(async () => {
-              const data = await validateOffThread<Restore>(
-                f,
-                backupLimit,
-                () =>
-                  new Worker(
-                    new URL('../storage/backup-worker.ts', import.meta.url),
-                    { type: 'module' },
-                  ),
-              )
+              const data = await validateOffThread<Restore>(f,backupLimit,'backup')
               const local = await occupied()
               setSkip(data.ids.filter((id) => local.has(id)))
               setPreview(data)

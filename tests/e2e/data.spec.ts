@@ -19,7 +19,7 @@ test('不正ZIPを拒否し、サンプル経路でGenUIを隔離する', async 
       }),
     ),
   })
-  await expect(page.getByRole('alert')).toContainText('SCHEMA')
+  await expect(page.getByRole('alert')).toContainText('manifest.json / schemaVersion')
   await page.getByRole('button', { name: '閉じる' }).click()
   await page
     .getByRole('button', { name: '情報科学の基礎のサンプルを試す' })

@@ -3,6 +3,7 @@ import { correct, gradingKey } from '../domain/learning'
 import { byteLength } from '../rpf/binary'
 import { z } from 'zod'
 import { unpack } from '../rpf/archive'
+import type { Compiler } from '../rpf/compiler'
 import { readPackage } from '../rpf/read'
 import { checkMarkdown } from '../rpf/markdown'
 import type { StoredBook } from './db'
@@ -28,7 +29,7 @@ const schema = z.strictObject({
 })
 type History = z.infer<typeof schema>
 export type Restore = { history: History; books: StoredBook[]; ids: string[] }
-export function readBackup(bytes: Uint8Array): Restore {
+export function readBackup(bytes: Uint8Array, compile?:Compiler): Restore {
   const parts = unpack(bytes, backupBounds),
     data = parts.get('learning.json')
   if (!data) throw Error('learning.json がありません。')
@@ -39,7 +40,7 @@ export function readBackup(bytes: Uint8Array): Restore {
   let expanded = 0
   for (const [name, entry] of parts) {
     if (name === 'learning.json') continue
-    const book = readPackage(entry),
+    const book = readPackage(entry,compile),
       id = book.manifest.id
     if (name !== 'packages/' + id + '.zip')
       throw Error('教材IDとファイル名が一致しません。')

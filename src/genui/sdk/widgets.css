@@ -1,0 +1,128 @@
+:root {
+  --green: #196449;
+  --tint: #eaf4ef;
+  --edge: #c7d8cf;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --green: #89e0b7;
+    --tint: #17392f;
+    --edge: #425e51;
+  }
+}
+.lab-widget,
+.lab-bars {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  text-align: left;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.lab-widget button,
+.lab-hint summary {
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--green);
+  padding: 8px 14px;
+  box-sizing: border-box;
+  border-radius: 10px;
+}
+.lab-widget button {
+  background: Canvas;
+  border: 1px solid var(--edge);
+}
+.lab-widget button[aria-pressed='true'] {
+  background: var(--green);
+  color: Canvas;
+}
+.lab-widget button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.lab-widget :focus-visible,
+.lab-hint summary:focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: -3px;
+}
+.lab-nav,
+.lab-options,
+.lab-progress,
+.lab-ends {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+}
+.lab-options {
+  flex-wrap: wrap;
+}
+.lab-options button {
+  flex: 1 1 auto;
+}
+.lab-progress i,
+.lab-track {
+  background: var(--tint);
+  height: 6px;
+  border-radius: 6px;
+  flex: 1;
+}
+.lab-progress i[data-filled='true'],
+.lab-track div {
+  background: var(--green);
+  height: 6px;
+  border-radius: 6px;
+}
+.lab-widget svg {
+  width: 100%;
+  display: block;
+  color: var(--green);
+  cursor: pointer;
+}
+.lab-value {
+  color: var(--green);
+  font-weight: 700;
+  font-size: 1.35rem;
+}
+.lab-ends {
+  font-size: 0.85rem;
+}
+.lab-bars > div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 10px;
+}
+.lab-bars dd {
+  font-weight: 700;
+  margin: 0;
+  color: var(--green);
+}
+.lab-track {
+  grid-column: 1/-1;
+}
+.lab-hint {
+  background: var(--tint);
+  border-radius: 10px;
+  text-align: left;
+}
+.lab-hint summary {
+  min-height: 44px;
+}
+.lab-hint > div {
+  padding: 0 14px 12px;
+}
+
+.lab-bits {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+.lab-bits button {
+  padding: 6px;
+}
+@media (min-width: 400px) {
+  .lab-bits:has(:nth-child(8)) {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+}

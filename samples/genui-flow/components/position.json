@@ -1,0 +1,18 @@
+{
+  "type": "diagram",
+  "layout": "flow",
+  "description": "各地点をタップすると、その役割を確認できます。",
+  "nodes": [
+    { "id": "sender", "label": "送信元", "detail": "1バイトは8ビットです。1,000バイトを送るには、回線Aに8,000ビットを送り出します。" },
+    { "id": "relay", "label": "中継点", "detail": "パケット全体を受け取ってから転送します。この仕組みを蓄積交換と呼びます。" },
+    { "id": "receiver", "label": "受信先", "detail": "回線Bは1ミリ秒に10,000ビット送れます。8,000ビットを受け取るのに0.80ミリ秒かかります。" }
+  ],
+  "highlightFrom": {
+    "source": "components/transmission.json",
+    "rules": [
+      { "when": "step == 1", "nodes": ["sender"] },
+      { "when": "step == 2", "nodes": ["relay"] },
+      { "when": "step == 3", "nodes": ["receiver"] }
+    ]
+  }
+}

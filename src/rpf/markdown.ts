@@ -11,8 +11,8 @@ export function parseMarkdown(value: string) {
   return parser.parse(value)
 }
 export type Block =
-  | { kind: 'markdown'; text: string }
-  | { kind: 'component'; src: string; title: string }
+  | { kind: 'markdown'; line: number; text: string }
+  | { kind: 'component'; line: number; src: string; title: string }
 export function blocks(text: string, file: string): Block[] {
   const lines = text.replace(/\r\n?/g, '\n').split('\n')
   const result: Block[] = []
@@ -21,8 +21,13 @@ export function blocks(text: string, file: string): Block[] {
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i]
     if (!fence && line === ':::interactive') {
+      const start = i + 1
       if (buffer.length)
-        result.push({ kind: 'markdown', text: buffer.join('\n') })
+        result.push({
+          kind: 'markdown',
+          line: start - buffer.length,
+          text: buffer.join('\n'),
+        })
       buffer = []
       const src = /^src: (.+)$/.exec(lines[++i] ?? '')?.[1]
       const title = /^title: (.{1,180})$/.exec(lines[++i] ?? '')?.[1]
@@ -32,8 +37,12 @@ export function blocks(text: string, file: string): Block[] {
         !title ||
         lines[++i] !== ':::'
       )
-        invalid('DIRECTIVE', file, 'interactive の書式が不正です')
-      result.push({ kind: 'component', src, title })
+        invalid(
+          'DIRECTIVE',
+          file + ' · ' + start + '行目',
+          'interactive の書式が不正です',
+        )
+      result.push({ kind: 'component', line: start + 1, src, title })
     } else {
       const marker = /^ {0,3}(`{3,}|~{3,})/.exec(line)?.[1]
       if (marker && !fence) fence = marker
@@ -47,16 +56,30 @@ export function blocks(text: string, file: string): Block[] {
       buffer.push(line)
     }
   }
-  if (buffer.length) result.push({ kind: 'markdown', text: buffer.join('\n') })
+  if (buffer.length)
+    result.push({
+      kind: 'markdown',
+      line: lines.length - buffer.length + 1,
+      text: buffer.join('\n'),
+    })
   return result
 }
 export function checkMarkdown(
   value: string,
   file: string,
   image: (src: string) => void,
+  offset = 0,
 ) {
   function walk(node: Root | RootContent, depth: number) {
-    if (depth > 32) invalid('MARKDOWN', file, '入れ子が深すぎます')
+    const location = node.position
+      ? file +
+        ' · ' +
+        (offset + node.position.start.line) +
+        '行' +
+        node.position.start.column +
+        '列'
+      : file
+    if (depth > 32) invalid('MARKDOWN', location, '入れ子が深すぎます')
     if (
       [
         'html',
@@ -68,7 +91,7 @@ export function checkMarkdown(
         'footnoteReference',
       ].includes(node.type)
     )
-      invalid('MARKDOWN', file, 'HTML・リンク・参照記法は使用できません')
+      invalid('MARKDOWN', location, 'HTML・リンク・参照記法は使用できません')
     if (node.type === 'image') image(node.url)
     if ('children' in node)
       node.children.forEach((child) => walk(child, depth + 1))
