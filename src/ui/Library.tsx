@@ -84,7 +84,7 @@ export function Library() {
   }
   const openSample = () =>
     run(async () => {
-      const r = await fetch('/information.zip')
+      const r = await fetch(import.meta.env.BASE_URL + 'information.zip')
       if (!r.ok) throw Error('サンプルを読み込めません')
       await inspect(await r.blob())
     })

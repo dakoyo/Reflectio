@@ -79,7 +79,7 @@ export function Brand() {
       aria-label="Reflectio ホームへ"
       onClick={() => go()}
     >
-      <img src="/icon.svg" alt="" />
+      <img src={import.meta.env.BASE_URL + 'icon.svg'} alt="" />
       reflectio.
     </button>
   )

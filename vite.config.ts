@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { buildSync } from 'esbuild'
 import react from '@vitejs/plugin-react'
 export default defineConfig({
+  base: './',
   // Avoid a dev-server reload in the middle of the first TSX import.
   optimizeDeps: { include: ['typescript'] },
   resolve: {
